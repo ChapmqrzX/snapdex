@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>My Collection Wall - Uncharted Cards</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#c1ab38",
+                        "on-tertiary": "#ffffff",
+                        "secondary-fixed-dim": "#5dd9d0",
+                        "surface-container-low": "#f3f4f5",
+                        "inverse-primary": "#ffb3b0",
+                        "on-surface-variant": "#584140",
+                        "on-error-container": "#93000a",
+                        "on-error": "#ffffff",
+                        "secondary": "#006a65",
+                        "on-primary-container": "#6d0010",
+                        "surface-variant": "#e1e3e4",
+                        "tertiary": "#6d5e00",
+                        "on-tertiary-fixed": "#211b00",
+                        "error": "#ba1a1a",
+                        "secondary-container": "#79f3ea",
+                        "on-background": "#191c1d",
+                        "primary-fixed-dim": "#ffb3b0",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-surface": "#191c1d",
+                        "tertiary-fixed": "#fbe36a",
+                        "on-tertiary-container": "#4a3f00",
+                        "background": "#f8f9fa",
+                        "secondary-fixed": "#7cf6ec",
+                        "outline": "#8c706f",
+                        "on-secondary-fixed-variant": "#00504c",
+                        "inverse-surface": "#2e3132",
+                        "outline-variant": "#e0bfbd",
+                        "primary-container": "#ff6b6b",
+                        "on-tertiary-fixed-variant": "#524600",
+                        "error-container": "#ffdad6",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-bright": "#f8f9fa",
+                        "on-secondary-fixed": "#00201e",
+                        "tertiary-fixed-dim": "#dec651",
+                        "surface": "#f8f9fa",
+                        "on-primary-fixed-variant": "#8c1520",
+                        "surface-container-highest": "#e1e3e4",
+                        "primary": "#ae2f34",
+                        "on-primary": "#ffffff",
+                        "surface-container-high": "#e7e8e9",
+                        "surface-tint": "#ae2f34",
+                        "primary-fixed": "#ffdad8",
+                        "surface-dim": "#d9dadb",
+                        "on-primary-fixed": "#410006",
+                        "surface-container": "#edeeef",
+                        "on-secondary-container": "#006f69",
+                        "on-secondary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "margin-desktop": "64px",
+                        "sm": "12px",
+                        "md": "24px",
+                        "margin-mobile": "16px",
+                        "lg": "48px",
+                        "gutter": "24px",
+                        "base": "8px",
+                        "xl": "80px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Be Vietnam Pro"],
+                        "body-md": ["Be Vietnam Pro"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "label-sm": ["Be Vietnam Pro"],
+                        "label-md": ["Be Vietnam Pro"],
+                        "headline-lg-mobile": ["Plus Jakarta Sans"],
+                        "headline-lg": ["Plus Jakarta Sans"],
+                        "headline-xl": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "label-md": ["14px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "headline-xl": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-container {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.5);
+            border-left: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .ambient-glow-primary {
+            box-shadow: 0 8px 32px rgba(174, 47, 52, 0.15);
+        }
+
+        .ambient-glow-secondary {
+            box-shadow: 0 8px 32px rgba(0, 106, 101, 0.15);
+        }
+        
+        .legendary-glow {
+            box-shadow: 0 0 20px rgba(193, 171, 56, 0.6), inset 0 0 10px rgba(193, 171, 56, 0.3);
+            border: 2px solid #c1ab38;
+        }
+
+        .bounce-hover:hover {
+            transform: translateY(-4px);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        /* Custom scrollbar for filter tabs */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen relative overflow-x-hidden pt-24 pb-32">
+<!-- TopAppBar from JSON -->
+<header class="bg-white/70 dark:bg-surface-container/70 backdrop-blur-xl text-primary dark:text-primary-fixed-dim font-headline-md text-headline-md fixed top-0 w-full z-50 border-b border-white/20 dark:border-white/10 shadow-[0_4px_20px_rgba(174,47,52,0.1)] flex justify-between items-center px-margin-mobile py-base w-full hidden md:flex">
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A stylized, vibrant cartoon avatar of an adventurer wearing goggles and a wide-brimmed hat, set against a bright cyan background. The art style is modern, energetic, and colorful, suitable for a playful social app profile picture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCk3qj_GWMcsn5JfbdbpZO5M0_ArQsZucPGZnC6q0ZVAjaAWJCbCPWlRTA7AFDT0J3sF-RQVnivdp3k84aklTdYd6p3gP3-ga_wWtjxP5KkbFls83MAxtUUekg5XxQmilwL7jCoF8-BqK7SuOXv4CwcNLGxNVVkXgjjbvnnruXRxrjb_o0HGIGi6Zg0a-VIZPM4TADDuP1uY1mUOnfUhA9N4MmRkojvHsCNPHrZD4dFWDXRG-yoKqSh"/>
+</div>
+<span class="font-headline-md text-headline-md font-extrabold text-primary dark:text-primary-fixed-dim">Uncharted Cards</span>
+</div>
+<div class="flex items-center gap-xs bg-primary-container/20 px-sm py-xs rounded-full">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">diamond</span>
+<span class="font-label-md text-label-md text-primary font-bold">1,250 Prisms</span>
+</div>
+</header>
+<!-- Mobile Header Fallback (TopAppBar implies responsive pivot context) -->
+<header class="bg-white/70 dark:bg-surface-container/70 backdrop-blur-xl text-primary dark:text-primary-fixed-dim font-headline-md text-headline-md fixed top-0 w-full z-50 border-b border-white/20 dark:border-white/10 shadow-[0_4px_20px_rgba(174,47,52,0.1)] flex justify-between items-center px-margin-mobile py-base w-full md:hidden">
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A stylized, vibrant cartoon avatar of an adventurer wearing goggles and a wide-brimmed hat, set against a bright cyan background. The art style is modern, energetic, and colorful, suitable for a playful social app profile picture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6Ut7_OBgPx0z4wc44-B2dWA9LYCjj1xqJesEEQm2tKvVJdjDtTk6bsCQ8h1eWIKOkHGYx3k2IY196O-uwkHX0LgiJxqBbGCPN9Eteoseo4LJ24_3OJSlJM-MBhidvW0Ft8auIpEmoGpT4QXWJGsmN8Alv6xrpcPhtuLxa3qaq1GfaDxw6V_iMpaUvGn67g9dstTJeCPHVa24OWaUsn_BuwA5VYnO6V4LKjYYBPLzxWG-RYJrC5ZLO"/>
+</div>
+<span class="font-headline-md text-headline-md font-extrabold text-primary dark:text-primary-fixed-dim">Uncharted Cards</span>
+</div>
+</header>
+<main class="max-w-[1200px] mx-auto px-margin-mobile md:px-margin-desktop pt-md">
+<!-- Header Section -->
+<section class="mb-md flex flex-col md:flex-row md:items-end justify-between gap-sm">
+<div>
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-background mb-xs">My Deck</h1>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">style</span>
+                    42/100 Cards Collected
+                </p>
+</div>
+<!-- Progress Bar -->
+<div class="w-full md:w-64 bg-surface-container-high rounded-full h-3 overflow-hidden">
+<div class="bg-primary h-full rounded-full w-[42%]"></div>
+</div>
+</section>
+<!-- Filter Tabs (Bento-style horizontal scroll) -->
+<section class="mb-lg">
+<div class="flex overflow-x-auto hide-scrollbar gap-sm py-xs px-xs -mx-xs">
+<!-- All (Active) -->
+<button class="flex-shrink-0 px-md py-xs rounded-full glass-container bg-primary text-on-primary font-label-md text-label-md shadow-[0_4px_12px_rgba(174,47,52,0.3)] transition-transform hover:scale-105 active:scale-95">
+                    All
+                </button>
+<!-- Common -->
+<button class="flex-shrink-0 px-md py-xs rounded-full glass-container bg-[#E8F5E9] text-[#2E7D32] border border-[#A5D6A7] font-label-md text-label-md transition-transform hover:scale-105 active:scale-95 flex items-center gap-xs">
+<div class="w-2 h-2 rounded-full bg-[#4CAF50]"></div>
+                    Common
+                </button>
+<!-- Rare -->
+<button class="flex-shrink-0 px-md py-xs rounded-full glass-container bg-[#E3F2FD] text-[#1565C0] border border-[#90CAF9] font-label-md text-label-md transition-transform hover:scale-105 active:scale-95 flex items-center gap-xs">
+<div class="w-2 h-2 rounded-full bg-[#2196F3]"></div>
+                    Rare
+                </button>
+<!-- Epic -->
+<button class="flex-shrink-0 px-md py-xs rounded-full glass-container bg-[#F3E5F5] text-[#6A1B9A] border border-[#CE93D8] font-label-md text-label-md transition-transform hover:scale-105 active:scale-95 flex items-center gap-xs">
+<div class="w-2 h-2 rounded-full bg-[#9C27B0]"></div>
+                    Epic
+                </button>
+<!-- Legendary -->
+<button class="flex-shrink-0 px-md py-xs rounded-full glass-container bg-[#FFF8E1] text-[#F57F17] border border-[#FFE082] font-label-md text-label-md transition-transform hover:scale-105 active:scale-95 flex items-center gap-xs">
+<div class="w-2 h-2 rounded-full bg-[#FFB300]"></div>
+                    Legendary
+                </button>
+</div>
+</section>
+<!-- Main Content Grid (2x3 on mobile, responsive up) -->
+<section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-sm md:gap-gutter">
+<!-- Card 1: Legendary -->
+<article class="glass-container rounded-xl overflow-hidden legendary-glow bounce-hover flex flex-col relative aspect-[3/4]">
+<div class="absolute top-2 right-2 z-10 glass-container px-2 py-1 rounded-full bg-[#FFF8E1]/80 backdrop-blur-md flex items-center gap-1 border border-[#FFE082]">
+<span class="material-symbols-outlined text-[14px] text-[#FFB300]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-[#F57F17]">Legendary</span>
+</div>
+<div class="h-3/5 w-full bg-surface-container-high relative">
+<img alt="Card Artwork" class="w-full h-full object-cover" data-alt="A magnificent, glowing golden phoenix soaring through a vibrant, star-filled nebula. The illustration is highly detailed, energetic, and colorful, with dynamic lighting that emphasizes the mythical creature's power. The style is modern digital art, suitable for a rare collectible trading card." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI4IaToRP3Ck_9JTImfVZI6ezIAfbec5LWSY2_GixIbpwfxLi90OPT0JSaH_2u_Sba9rJk14FlmZoF1BXr6LuJs471XbYZhlcs4KN357k7nlIMJqvoMxkZvgo-eFwiwALmTc2pEM3zuCXeGyGfdNz4i_qSXXkJe_0VqqW4eF_kOhoi0NPxq7CnKym1N0--Bc63M24O_rEaqP0zV6rbgtZgdPkt-T9x2t2dn66brDyVKWvATENRy6wP"/>
+</div>
+<div class="p-sm flex-1 flex flex-col justify-between bg-surface-lowest">
+<div>
+<h3 class="font-headline-md text-[18px] text-on-background mb-xs leading-tight">Solar Phoenix</h3>
+<p class="font-body-md text-[12px] text-on-surface-variant line-clamp-2">A mythical beast born from the core of a dying star.</p>
+</div>
+<div class="flex justify-between items-center mt-xs">
+<span class="font-label-md text-label-md text-tertiary-container">#001</span>
+</div>
+</div>
+</article>
+<!-- Card 2: Epic -->
+<article class="glass-container rounded-xl overflow-hidden bounce-hover flex flex-col relative aspect-[3/4] border border-[#CE93D8]/50 shadow-[0_4px_12px_rgba(156,39,176,0.1)]">
+<div class="absolute top-2 right-2 z-10 glass-container px-2 py-1 rounded-full bg-[#F3E5F5]/80 backdrop-blur-md flex items-center gap-1 border border-[#CE93D8]">
+<div class="w-1.5 h-1.5 rounded-full bg-[#9C27B0]"></div>
+<span class="font-label-sm text-label-sm text-[#6A1B9A]">Epic</span>
+</div>
+<div class="h-3/5 w-full bg-surface-container-high relative">
+<img alt="Card Artwork" class="w-full h-full object-cover" data-alt="A whimsical, floating crystal castle nestled in fluffy, pink and purple clouds. The scene is brightly lit with a soft, magical glow. The art style is playful, candy-colored, and optimistic, perfect for an engaging mobile game environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDWOKh5kJD0IADp7uOFesZ72aJwXDUm3tm0XoUP7GXwJPsnlFVJlzUxVm9Xgp7qbXuONM202ABknHjTFdd5_KVtUYkeDem3pWi8f_2vBFUbM8u4xiEpGQiLHD3qw2hitztpK-ZBFclREHujd9h51FMHRLCB6UG2pD8j2VGrsNpX2_MK7z70OF-6-f1b4Nbw3xn61Q49seIgyIHesMLfaC1jixa6E81j1qjx7d_4E74so5GpRjp_MLwi"/>
+</div>
+<div class="p-sm flex-1 flex flex-col justify-between bg-surface-lowest">
+<div>
+<h3 class="font-headline-md text-[18px] text-on-background mb-xs leading-tight">Crystal Keep</h3>
+<p class="font-body-md text-[12px] text-on-surface-variant line-clamp-2">An ancient fortress hovering above the Neon Wastes.</p>
+</div>
+<div class="flex justify-between items-center mt-xs">
+<span class="font-label-md text-label-md text-[#9C27B0]">#042</span>
+</div>
+</div>
+</article>
+<!-- Card 3: Rare -->
+<article class="glass-container rounded-xl overflow-hidden bounce-hover flex flex-col relative aspect-[3/4] border border-[#90CAF9]/50 shadow-[0_4px_12px_rgba(33,150,243,0.1)]">
+<div class="absolute top-2 right-2 z-10 glass-container px-2 py-1 rounded-full bg-[#E3F2FD]/80 backdrop-blur-md flex items-center gap-1 border border-[#90CAF9]">
+<div class="w-1.5 h-1.5 rounded-full bg-[#2196F3]"></div>
+<span class="font-label-sm text-label-sm text-[#1565C0]">Rare</span>
+</div>
+<div class="h-3/5 w-full bg-surface-container-high relative">
+<img alt="Card Artwork" class="w-full h-full object-cover" data-alt="A sleek, futuristic hover-scooter speeding through a bright, sunlit cyberpunk city street. The vehicle is painted in energetic coral and bright turquoise. The art style is vibrant glassmorphism, with soft lighting and a dynamic sense of motion." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYQPc__MVkq2SmDMMlqbkHj0Zs81s_VydijxyW6Aja_uqs-rl6wMRAe82zycabgTv5GhGQJuSp3qSDEUaBH6mzLome-jdxCzM-da2EP4AJ0pbAUVH7CO_UFzB527Gap3N34NqrK-9-1h_dzGmBiWRgGzG2V0YteNSFMxlv5Hk-1nPYrY8aWYL70dpVvHetWACIzMxQ1vcyZNYG1yYvSu2Poj1IJZqfdtD-KD_6LxWdNEWOgOVzt9IH"/>
+</div>
+<div class="p-sm flex-1 flex flex-col justify-between bg-surface-lowest">
+<div>
+<h3 class="font-headline-md text-[18px] text-on-background mb-xs leading-tight">Aero Glider</h3>
+<p class="font-body-md text-[12px] text-on-surface-variant line-clamp-2">Quick transport for navigating the urban canopy.</p>
+</div>
+<div class="flex justify-between items-center mt-xs">
+<span class="font-label-md text-label-md text-[#2196F3]">#015</span>
+</div>
+</div>
+</article>
+<!-- Card 4: Common -->
+<article class="glass-container rounded-xl overflow-hidden bounce-hover flex flex-col relative aspect-[3/4] border border-[#A5D6A7]/50">
+<div class="absolute top-2 right-2 z-10 glass-container px-2 py-1 rounded-full bg-[#E8F5E9]/80 backdrop-blur-md flex items-center gap-1 border border-[#A5D6A7]">
+<div class="w-1.5 h-1.5 rounded-full bg-[#4CAF50]"></div>
+<span class="font-label-sm text-label-sm text-[#2E7D32]">Common</span>
+</div>
+<div class="h-3/5 w-full bg-surface-container-high relative">
+<img alt="Card Artwork" class="w-full h-full object-cover" data-alt="A cute, robotic companion dog with large expressive eyes and a shiny white chassis, sitting in a sunny patch of grass. The illustration uses bright, highly saturated colors and soft shadows, embodying an optimistic, playful aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4HS1_8Ac-NQ5QZ9-PbiNA5-vLqiL-unvkv805e-e2iS3_KJtOB2_vKpwE7E9dLsGbPO3ZxnESGAFWKf87SAtWwBMatC5WbmKZX0PmosvsxPWVv19xyh0KxCvSJsQ78v5AOayfdweMMVMSRmcwO2aGCQVbPCTRgQXoFAgT9Y17aDKeiq4oerq702lafnhUh60MJnt7tb-S0YFt8lLxLVUKid8IhVXOxgZD3gOBKH0DBiovSdpoIpb7"/>
+</div>
+<div class="p-sm flex-1 flex flex-col justify-between bg-surface-lowest">
+<div>
+<h3 class="font-headline-md text-[18px] text-on-background mb-xs leading-tight">Robo Pup</h3>
+<p class="font-body-md text-[12px] text-on-surface-variant line-clamp-2">A loyal mechanical companion for everyday adventures.</p>
+</div>
+<div class="flex justify-between items-center mt-xs">
+<span class="font-label-md text-label-md text-[#4CAF50]">#088</span>
+</div>
+</div>
+</article>
+<!-- Card 5: Common -->
+<article class="glass-container rounded-xl overflow-hidden bounce-hover flex flex-col relative aspect-[3/4] border border-[#A5D6A7]/50">
+<div class="absolute top-2 right-2 z-10 glass-container px-2 py-1 rounded-full bg-[#E8F5E9]/80 backdrop-blur-md flex items-center gap-1 border border-[#A5D6A7]">
+<div class="w-1.5 h-1.5 rounded-full bg-[#4CAF50]"></div>
+<span class="font-label-sm text-label-sm text-[#2E7D32]">Common</span>
+</div>
+<div class="h-3/5 w-full bg-surface-container-high relative">
+<img alt="Card Artwork" class="w-full h-full object-cover" data-alt="A stylized, glowing energy drink can with neon coral and bright turquoise branding. The can is resting on a clean, light surface with a subtle reflection. The visual style is modern, energetic, and clean, fitting a vibrant UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBeQQ8qIbWTzzSxLWJVOor2F_coA1criIj5oVdJoHurH1Xo_5FBjR_hoRx3A1WY981iQYjC19RQv477iArDcyQfjy_AxYSN9ixMe4FYnE5tFCf0fJ8CN3CO7YgUKf9uGJNqNo48PkbmvfB4SJo6zcvtugJfUI7xRkCIf4DTnJFnylJjJrXGG-Syn0qUDD7kYConsfd1Ooxcaj23bPyLV59NSv1flS7SkOc0wwoBJ5OLGz-x6rCpqDYA"/>
+</div>
+<div class="p-sm flex-1 flex flex-col justify-between bg-surface-lowest">
+<div>
+<h3 class="font-headline-md text-[18px] text-on-background mb-xs leading-tight">Neon Nectar</h3>
+<p class="font-body-md text-[12px] text-on-surface-variant line-clamp-2">Restores stamina for long exploration runs.</p>
+</div>
+<div class="flex justify-between items-center mt-xs">
+<span class="font-label-md text-label-md text-[#4CAF50]">#092</span>
+</div>
+</div>
+</article>
+<!-- Card 6: Rare -->
+<article class="glass-container rounded-xl overflow-hidden bounce-hover flex flex-col relative aspect-[3/4] border border-[#90CAF9]/50 shadow-[0_4px_12px_rgba(33,150,243,0.1)]">
+<div class="absolute top-2 right-2 z-10 glass-container px-2 py-1 rounded-full bg-[#E3F2FD]/80 backdrop-blur-md flex items-center gap-1 border border-[#90CAF9]">
+<div class="w-1.5 h-1.5 rounded-full bg-[#2196F3]"></div>
+<span class="font-label-sm text-label-sm text-[#1565C0]">Rare</span>
+</div>
+<div class="h-3/5 w-full bg-surface-container-high relative">
+<img alt="Card Artwork" class="w-full h-full object-cover" data-alt="A glowing, ancient compass with complex mechanical parts and glowing blue runes. The compass is set against a soft, blurred background of a map. The art style is colorful, slightly magical, and highly detailed, conveying a sense of discovery." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2UCN-GEkFYXSevGu-Pp8Jpn5MQ17t-2Lavpjem4YzDEIceUUJr7s6lbrUU1VorPR_8gS83lE5PiG8wVxQ-oIWmBy3YyKqEtFbGkL56Hk-sA9NNBoF6hHW-WGkDWdhhG-myK1Gajxwoz7_hFWBMqiu8rSGUiBd8q958C1MxLsLOzW-Ifz217z4kGlmer2EII5N4ddYfGuEVz77g9-p8nOfGamHSoFoBxqozhoMxADL-ozjzEcXDMXt"/>
+</div>
+<div class="p-sm flex-1 flex flex-col justify-between bg-surface-lowest">
+<div>
+<h3 class="font-headline-md text-[18px] text-on-background mb-xs leading-tight">Astral Compass</h3>
+<p class="font-body-md text-[12px] text-on-surface-variant line-clamp-2">Points the way to hidden realms and lost treasures.</p>
+</div>
+<div class="flex justify-between items-center mt-xs">
+<span class="font-label-md text-label-md text-[#2196F3]">#034</span>
+</div>
+</div>
+</article>
+</section>
+</main>
+<!-- BottomNavBar from JSON -->
+<nav class="bg-white/70 dark:bg-surface-container/70 backdrop-blur-xl text-primary dark:text-primary-fixed-dim font-label-sm text-label-sm font-headline-md text-headline-md font-extrabold text-primary fixed bottom-4 left-4 right-4 rounded-full z-50 h-20 border border-white/30 dark:border-white/10 shadow-[0_8px_32px_rgba(0,106,101,0.15)] flex justify-around items-center px-sm w-[calc(100%-32px)] max-w-[600px] mx-auto md:hidden">
+<!-- Tab 1: Explore (Inactive) -->
+<a class="flex items-center justify-center text-on-surface-variant dark:text-on-surface-variant w-12 h-12 hover:scale-110 transition-transform active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">public</span>
+</a>
+<!-- Tab 2: My Deck/Collection (Active - layers) -->
+<a class="flex items-center justify-center bg-primary-container dark:bg-primary-fixed text-on-primary-container dark:text-on-primary-fixed rounded-full w-12 h-12 hover:scale-110 transition-transform active:scale-90 transition-transform shadow-[0_4px_12px_rgba(174,47,52,0.2)]" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">layers</span>
+</a>
+<!-- Tab 3: Camera (Inactive) -->
+<a class="flex items-center justify-center text-on-surface-variant dark:text-on-surface-variant w-12 h-12 hover:scale-110 transition-transform active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">photo_camera</span>
+</a>
+<!-- Tab 4: Upgrade (Inactive) -->
+<a class="flex items-center justify-center text-on-surface-variant dark:text-on-surface-variant w-12 h-12 hover:scale-110 transition-transform active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">upgrade</span>
+</a>
+<!-- Tab 5: Settings (Inactive) -->
+<a class="flex items-center justify-center text-on-surface-variant dark:text-on-surface-variant w-12 h-12 hover:scale-110 transition-transform active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">settings</span>
+</a>
+</nav>
+</body></html>

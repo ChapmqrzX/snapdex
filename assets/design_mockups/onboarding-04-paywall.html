@@ -1,0 +1,312 @@
+<!DOCTYPE html><html class="light" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Power Up Your Card Deck! - Onboarding Step 4</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed-dim": "#dec651",
+                        "surface": "#f8f9fa",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-container": "#006f69",
+                        "on-tertiary-fixed-variant": "#524600",
+                        "on-secondary-fixed": "#00201e",
+                        "primary-container": "#ff6b6b",
+                        "inverse-surface": "#2e3132",
+                        "primary-fixed-dim": "#ffb3b0",
+                        "error": "#ba1a1a",
+                        "on-tertiary-container": "#4a3f00",
+                        "surface-container": "#edeeef",
+                        "surface-container-high": "#e7e8e9",
+                        "surface-variant": "#e1e3e4",
+                        "error-container": "#ffdad6",
+                        "background": "#f8f9fa",
+                        "secondary-fixed": "#7cf6ec",
+                        "secondary": "#006a65",
+                        "on-background": "#191c1d",
+                        "on-error-container": "#93000a",
+                        "on-primary-fixed": "#410006",
+                        "outline-variant": "#e0bfbd",
+                        "primary": "#ae2f34",
+                        "on-surface-variant": "#584140",
+                        "on-primary-container": "#6d0010",
+                        "surface-container-highest": "#e1e3e4",
+                        "secondary-container": "#79f3ea",
+                        "primary-fixed": "#ffdad8",
+                        "surface-bright": "#f8f9fa",
+                        "on-surface": "#191c1d",
+                        "tertiary-container": "#c1ab38",
+                        "surface-tint": "#ae2f34",
+                        "on-primary": "#ffffff",
+                        "surface-dim": "#d9dadb",
+                        "secondary-fixed-dim": "#5dd9d0",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed-variant": "#00504c",
+                        "tertiary-fixed": "#fbe36a",
+                        "on-secondary": "#ffffff",
+                        "inverse-primary": "#ffb3b0",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-tertiary": "#ffffff",
+                        "tertiary": "#6d5e00",
+                        "outline": "#8c706f",
+                        "on-tertiary-fixed": "#211b00",
+                        "on-primary-fixed-variant": "#8c1520"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "base": "8px",
+                        "margin-desktop": "64px",
+                        "xl": "80px",
+                        "sm": "12px",
+                        "xs": "4px",
+                        "margin-mobile": "16px",
+                        "md": "24px",
+                        "lg": "48px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Be Vietnam Pro"],
+                        "body-md": ["Be Vietnam Pro"],
+                        "headline-lg-mobile": ["Plus Jakarta Sans"],
+                        "label-md": ["Be Vietnam Pro"],
+                        "headline-lg": ["Plus Jakarta Sans"],
+                        "label-sm": ["Be Vietnam Pro"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "headline-xl": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "label-md": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "label-sm": ["12px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                        "headline-xl": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.9);
+            border-left: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 32px 0 rgba(174, 47, 52, 0.05);
+        }
+        .glass-button-primary {
+            background: var(--color-primary-container);
+            box-shadow: 0 4px 20px 0 rgba(255, 107, 107, 0.4);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s;
+        }
+        .glass-button-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 25px 0 rgba(255, 107, 107, 0.6);
+        }
+        .glass-card-accent {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+            border: 2px solid var(--color-tertiary-fixed-dim);
+            box-shadow: 0 12px 40px 0 rgba(222, 198, 81, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .glass-card-accent::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg);
+            animation: shine 4s infinite;
+        }
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 200%; }
+            100% { left: 200%; }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen relative overflow-x-hidden antialiased flex flex-col items-center justify-center" data-mode="connect">
+<!-- Background Shader -->
+<div class="fixed inset-0 z-0 pointer-events-none opacity-40 mix-blend-multiply">
+<!-- STITCH_SHADER_START:ANIMATION_25 class="absolute inset-0 w-full h-full" -->
+<div class="absolute inset-0 w-full h-full" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_25" style="display:block;width:100%;height:100%" width="390" height="1521"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_25');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+varying vec2 v_texCoord;
+uniform float u_time;
+uniform vec2 u_resolution;
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec3 color1 = vec3(0.95, 0.91, 1.0); // Soft Lavender
+    vec3 color2 = vec3(1.0, 1.0, 1.0);    // White
+    
+    float noise = sin(uv.x * 10.0 + u_time * 0.5) * cos(uv.y * 10.0 + u_time * 0.5) * 0.1;
+    vec3 finalColor = mix(color1, color2, uv.y + noise);
+    
+    gl_FragColor = vec4(finalColor, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_25 -->
+</div>
+<!-- Progress Indicator -->
+<div class="fixed top-0 left-0 w-full z-20 pt-lg px-margin-mobile md:px-margin-desktop flex justify-center pointer-events-none">
+<div class="flex items-center gap-sm glass-panel px-md py-sm rounded-full">
+<div class="w-8 h-2 rounded-full bg-surface-variant/50"></div>
+<div class="w-8 h-2 rounded-full bg-surface-variant/50"></div>
+<div class="w-8 h-2 rounded-full bg-surface-variant/50"></div>
+<div class="w-12 h-2 rounded-full bg-primary-container shadow-[0_0_10px_rgba(255,107,107,0.5)]"></div>
+</div>
+</div>
+<main class="relative z-10 w-full max-w-[1200px] mx-auto px-margin-mobile md:px-margin-desktop pt-xl pb-xl flex flex-col items-center">
+<div class="text-center mb-lg w-full max-w-2xl">
+<h1 class="font-headline-xl text-headline-xl md:text-[56px] text-primary mb-sm font-extrabold tracking-tight drop-shadow-sm">
+                Power Up Your Card Deck!
+            </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+                Unlock premium cards, rare artifacts, and exclusive boosts to dominate your next adventure. Choose your vault.
+            </p>
+</div>
+<!-- Store Offerings -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md w-full max-w-5xl mb-xl">
+<!-- Option 1: Starter Pouch -->
+<div class="glass-panel rounded-xl p-md flex flex-col items-center text-center transform transition-transform hover:scale-[1.02]">
+<div class="w-24 h-24 mb-md relative rounded-full bg-surface-variant/30 flex items-center justify-center">
+<img class="object-contain w-20 h-20 drop-shadow-lg" data-alt="A stylized, glowing 3D rendering of a small leather fantasy coin pouch overflowing with bright cyan and magenta gems. The lighting is soft and high-key, suitable for a premium app interface, against a completely transparent background. Vibrant colors, optimistic mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVH-TpKBOo5rCIrHc1y61yub70Uo6qQ12-TKBpTJa0qWSEymZJOMYmQBSN-hPEcR87E3Rx-KD5X_ZNlv2lBmmCCHTm0Up_7yxF3_0AMY85eMyW5_GENsaLhxLNilgaNf-xw9ya_1iPHx_tZyHQT6THHY1N4fdtmxrI6V87P5Gmgn8M2c68Mm-HfSeiQQOswMe73LLq_8Egln4_JHrTRxYb7frJ7zhvwEDWH4dtSSDHcRrZ4Nyt_On6">
+</div>
+<h3 class="font-headline-md text-headline-md text-on-background mb-xs">Starter Pouch</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-md flex-grow">500 Prisms + 2 Rare Cards</p>
+<div class="font-headline-lg text-headline-lg text-primary mb-sm">$4.99</div>
+</div>
+<!-- Option 2: Explorer Chest (Best Value) -->
+<div class="glass-card-accent rounded-xl p-md flex flex-col items-center text-center transform md:-translate-y-4 z-10">
+<div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-tertiary-fixed-dim text-on-tertiary-fixed-variant font-label-sm text-label-sm px-md py-xs rounded-full uppercase tracking-widest font-bold shadow-md">
+                    Best Value
+                </div>
+<div class="w-32 h-32 mb-md mt-sm relative rounded-full bg-tertiary-fixed-dim/20 flex items-center justify-center">
+<img class="object-contain w-28 h-28 drop-shadow-[0_10px_20px_rgba(222,198,81,0.5)]" data-alt="A highly detailed 3D rendering of an ornate golden explorer chest slightly open, radiating a warm, magical glow. Inside, piles of cyan, magenta, and gold gems sparkle brightly. The lighting is premium and high-key, designed for a modern app interface, with vibrant colors and an adventurous mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBs1wMmVW4laZU8eHiQtOMshQ_dqEE0O-p3cJCHJcLrSvTJQolkr1PD6ueP__84r9z_72u1m4948k5Ld-Kjd3BpTnLby5pYBzvBMrtweUY1_vA-Z_0Lv0Gj5Fx3vvfDR8DKlFTUAZIsSBkazvs2QhyHvwAKGSBSuleCWo6b9ygx-zDvgUPBHg-09YwOIIT0rE67RAv41F_q8_8u1BI7aKkRrS5bfek5SRL6IA7rN5dxlCwSNNKrEe2p">
+</div>
+<h3 class="font-headline-md text-headline-md text-on-background mb-xs">Explorer Chest</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-md flex-grow">2,500 Prisms + 5 Epic Cards + 1 Week Boost</p>
+<div class="font-headline-lg text-headline-lg text-primary mb-sm">$19.99</div>
+</div>
+<!-- Option 3: Legendary Vault -->
+<div class="glass-panel rounded-xl p-md flex flex-col items-center text-center transform transition-transform hover:scale-[1.02]">
+<div class="w-24 h-24 mb-md relative rounded-full bg-secondary-fixed/20 flex items-center justify-center">
+<img class="object-contain w-20 h-20 drop-shadow-lg" data-alt="A majestic, glowing 3D rendering of a grand legendary vault door made of polished obsidian and gold, slightly ajar to reveal blinding magenta and cyan light spilling out. Premium high-key lighting, modern app aesthetic, emphasizing high value and power. Joyful and energetic mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSou-g8j_w5wRdcpNCQHa1WsFIMTpYNBuCXopCxScS_XlbAy5lviYmdv1aWKP_4ZX8-fcxF7o7yeFoWUmfWSjMs3Je4iYo7i0PLb2twjhDaSBZHl2yLgTEmyJucM1c2BQ1vfCTe2ajeJjBBjCH600ChqL7pgNQ26lwBPcZMlkXU3kA5gPCw6ft9Z9Ds5syTYIoxCudfjCn8bFdUBlgCFcAiOdgx5uBJixTCUgXYcGvYRqpMNrkB1l0">
+</div>
+<h3 class="font-headline-md text-headline-md text-on-background mb-xs">Legendary Vault</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-md flex-grow">10,000 Prisms + Guaranteed Legendary</p>
+<div class="font-headline-lg text-headline-lg text-primary mb-sm">$49.99</div>
+</div>
+</div>
+</main>
+<!-- Bottom CTA -->
+<div class="fixed bottom-0 left-0 w-full z-50 p-margin-mobile md:p-md glass-panel !rounded-none !border-none !shadow-[0_-10px_40px_rgba(0,0,0,0.05)] bg-surface/80">
+<div class="max-w-2xl mx-auto flex flex-col items-center">
+<button class="w-full md:w-auto min-w-[300px] glass-button-primary rounded-full py-md px-xl text-on-primary font-headline-md text-headline-md flex items-center justify-center gap-sm group">
+<span class="text-black" style="color: black;">Get Prisms &amp; Upgrade Now</span>
+<span class="material-symbols-outlined text-[28px] group-hover:translate-x-1 transition-transform" style="font-variation-settings: 'FILL' 1;">arrow_forward</span>
+</button>
+<p class="mt-sm font-label-sm text-label-sm text-on-surface-variant opacity-70">
+                Secure transaction. Cancel subscriptions anytime in settings.
+            </p>
+</div>
+</div>
+
+
+</body></html>

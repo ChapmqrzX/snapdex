@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Onboarding - Explore &amp; Capture</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary-fixed-dim": "#dec651",
+                        "surface": "#f8f9fa",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-container": "#006f69",
+                        "on-tertiary-fixed-variant": "#524600",
+                        "on-secondary-fixed": "#00201e",
+                        "primary-container": "#ff6b6b",
+                        "inverse-surface": "#2e3132",
+                        "primary-fixed-dim": "#ffb3b0",
+                        "error": "#ba1a1a",
+                        "on-tertiary-container": "#4a3f00",
+                        "surface-container": "#edeeef",
+                        "surface-container-high": "#e7e8e9",
+                        "surface-variant": "#e1e3e4",
+                        "error-container": "#ffdad6",
+                        "background": "#f8f9fa",
+                        "secondary-fixed": "#7cf6ec",
+                        "secondary": "#006a65",
+                        "on-background": "#191c1d",
+                        "on-error-container": "#93000a",
+                        "on-primary-fixed": "#410006",
+                        "outline-variant": "#e0bfbd",
+                        "primary": "#ae2f34",
+                        "on-surface-variant": "#584140",
+                        "on-primary-container": "#6d0010",
+                        "surface-container-highest": "#e1e3e4",
+                        "secondary-container": "#79f3ea",
+                        "primary-fixed": "#ffdad8",
+                        "surface-bright": "#f8f9fa",
+                        "on-surface": "#191c1d",
+                        "tertiary-container": "#c1ab38",
+                        "surface-tint": "#ae2f34",
+                        "on-primary": "#ffffff",
+                        "surface-dim": "#d9dadb",
+                        "secondary-fixed-dim": "#5dd9d0",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed-variant": "#00504c",
+                        "tertiary-fixed": "#fbe36a",
+                        "on-secondary": "#ffffff",
+                        "inverse-primary": "#ffb3b0",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-tertiary": "#ffffff",
+                        "tertiary": "#6d5e00",
+                        "outline": "#8c706f",
+                        "on-tertiary-fixed": "#211b00",
+                        "on-primary-fixed-variant": "#8c1520"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "base": "8px",
+                        "margin-desktop": "64px",
+                        "xl": "80px",
+                        "sm": "12px",
+                        "xs": "4px",
+                        "margin-mobile": "16px",
+                        "md": "24px",
+                        "lg": "48px",
+                        "gutter": "24px"
+                    },
+                    fontFamily: {
+                        "body-lg": ["Be Vietnam Pro"],
+                        "body-md": ["Be Vietnam Pro"],
+                        "headline-lg-mobile": ["Plus Jakarta Sans"],
+                        "label-md": ["Be Vietnam Pro"],
+                        "headline-lg": ["Plus Jakarta Sans"],
+                        "label-sm": ["Be Vietnam Pro"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "headline-xl": ["Plus Jakarta Sans"]
+                    },
+                    fontSize: {
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "label-md": ["14px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "700" }],
+                        "headline-xl": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.5);
+            border-left: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .coral-glow {
+            box-shadow: 0 10px 25px -5px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-bounce {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-bounce:hover {
+            transform: scale(1.05);
+        }
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen relative overflow-hidden font-body-md">
+<!-- Background Animation -->
+<div class="absolute inset-0 z-0">
+<!-- STITCH_SHADER_START:ANIMATION_25 class="absolute inset-0 w-full h-full opacity-60" -->
+<div class="absolute inset-0 w-full h-full opacity-60" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_25" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_25');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+varying vec2 v_texCoord;
+uniform float u_time;
+uniform vec2 u_resolution;
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec3 color1 = vec3(0.95, 0.91, 1.0); // Soft Lavender
+    vec3 color2 = vec3(1.0, 1.0, 1.0);    // White
+    
+    float noise = sin(uv.x * 10.0 + u_time * 0.5) * cos(uv.y * 10.0 + u_time * 0.5) * 0.1;
+    vec3 finalColor = mix(color1, color2, uv.y + noise);
+    
+    gl_FragColor = vec4(finalColor, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_25 -->
+<!-- Fallback soft gradient to ensure it matches brand if shader fails to load or while loading -->
+<div class="absolute inset-0 bg-gradient-to-br from-surface to-[#F3E8FF] opacity-50 mix-blend-multiply pointer-events-none"></div>
+</div>
+<!-- Main Container -->
+<div class="relative z-10 flex flex-col min-h-screen h-full w-full max-w-md mx-auto md:max-w-screen-xl">
+<!-- TopAppBar (From JSON) -->
+<header class="w-full top-0 px-margin-mobile flex justify-between items-center py-md flat no shadows bg-transparent">
+<!-- Leading Icon -->
+<button aria-label="Map" class="flex items-center justify-center p-xs rounded-full hover:opacity-80 transition-opacity active:scale-95 text-primary dark:text-primary-fixed-dim">
+<span class="material-symbols-outlined font-headline-md text-headline-md" style="font-variation-settings: 'FILL' 1;">map</span>
+</button>
+<!-- Trailing Action -->
+<button class="font-label-md text-label-md text-on-surface-variant hover:opacity-80 transition-opacity active:scale-95 px-sm py-xs rounded-full bg-surface-variant/30">
+                Skip
+            </button>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col items-center justify-center px-margin-mobile md:px-margin-desktop w-full mt-lg md:mt-xl">
+<!-- 3D Scene Container -->
+<div class="w-full max-w-[320px] aspect-square md:max-w-[480px] relative mb-lg">
+<div class="absolute inset-0 rounded-full bg-secondary-container/20 blur-3xl animate-pulse"></div>
+<!-- STITCH_THREEJS_START:ANIMATION_26 class="absolute inset-0 w-full h-full z-10" -->
+<div class="absolute inset-0 w-full h-full z-10" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_26" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_26');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  (function() {
+  const width = container.clientWidth || window.innerWidth;
+  const height = container.clientHeight || window.innerHeight;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+  camera.position.z = 5;
+
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(window.devicePixelRatio);
+  container.appendChild(renderer.domElement);
+
+  const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+  scene.add(ambientLight);
+
+  const pointLight = new THREE.PointLight(0xFF6B6B, 1);
+  pointLight.position.set(5, 5, 5);
+  scene.add(pointLight);
+
+  // Simple floating 3D Phone and Landmark silhouette
+  const phoneGeom = new THREE.BoxGeometry(2, 4, 0.2);
+  const phoneMat = new THREE.MeshPhongMaterial({ color: 0x4ECDC4, shininess: 100 });
+  const phone = new THREE.Mesh(phoneGeom, phoneMat);
+  scene.add(phone);
+
+  const landmarkGeom = new THREE.TorusKnotGeometry(0.5, 0.2, 100, 16);
+  const landmarkMat = new THREE.MeshPhongMaterial({ color: 0xFFE66D, emissive: 0xFFE66D, emissiveIntensity: 0.5 });
+  const landmark = new THREE.Mesh(landmarkGeom, landmarkMat);
+  landmark.position.z = 1;
+  phone.add(landmark);
+
+  function animate() {
+    requestAnimationFrame(animate);
+    phone.rotation.y += 0.01;
+    phone.position.y = Math.sin(Date.now() * 0.002) * 0.2;
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener('resize', () => {
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || window.innerHeight;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  });
+  animate();
+})();
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_26 -->
+</div>
+<!-- Typography & Hook -->
+<div class="text-center max-w-lg mx-auto glass-panel rounded-xl p-md mb-xl z-20">
+<h1 class="font-headline-xl text-headline-lg-mobile md:text-headline-xl text-primary mb-sm">
+                    Explore &amp; Capture Your World!
+                </h1>
+<p class="font-body-lg text-body-md md:text-body-lg text-on-surface-variant">
+                    Discover hidden gems, snap beautiful moments, and share your adventures with a community of explorers.
+                </p>
+</div>
+</main>
+<!-- Bottom Action Area -->
+<footer class="w-full px-margin-mobile pb-xl pt-md bg-gradient-to-t from-surface-container-lowest to-transparent flex flex-col items-center gap-md z-20 relative mt-auto">
+<!-- Progress Indicators -->
+<div class="flex gap-xs items-center justify-center mb-sm">
+<!-- Active Step -->
+<div class="h-2 w-8 rounded-full bg-primary-container"></div>
+<!-- Inactive Steps -->
+<div class="h-2 w-2 rounded-full bg-surface-variant"></div>
+<div class="h-2 w-2 rounded-full bg-surface-variant"></div>
+<div class="h-2 w-2 rounded-full bg-surface-variant"></div>
+</div>
+<!-- Next Button -->
+<button class="w-full max-w-[280px] py-sm px-lg bg-[#ff6b6b] text-on-primary font-label-md text-label-md rounded-full coral-glow btn-bounce flex items-center justify-center gap-xs">
+                Next
+                <span class="material-symbols-outlined font-label-md text-[18px]">arrow_forward</span>
+</button>
+</footer>
+</div>
+</body></html>

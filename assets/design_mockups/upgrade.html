@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Uncharted Cards - Card Upgrade</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-container": "#006f69",
+                      "secondary-fixed": "#7cf6ec",
+                      "secondary": "#006a65",
+                      "on-secondary": "#ffffff",
+                      "primary-fixed-dim": "#ffb3b0",
+                      "inverse-on-surface": "#f0f1f2",
+                      "on-tertiary-fixed-variant": "#524600",
+                      "on-primary-fixed": "#410006",
+                      "background": "#f8f9fa",
+                      "tertiary-fixed-dim": "#dec651",
+                      "surface-variant": "#e1e3e4",
+                      "on-tertiary-container": "#4a3f00",
+                      "on-secondary-fixed": "#00201e",
+                      "surface-container": "#edeeef",
+                      "tertiary-fixed": "#fbe36a",
+                      "surface-container-low": "#f3f4f5",
+                      "error-container": "#ffdad6",
+                      "secondary-container": "#79f3ea",
+                      "tertiary-container": "#c1ab38",
+                      "surface-container-lowest": "#ffffff",
+                      "inverse-surface": "#2e3132",
+                      "primary-fixed": "#ffdad8",
+                      "on-tertiary-fixed": "#211b00",
+                      "primary-container": "#ff6b6b",
+                      "on-surface": "#191c1d",
+                      "outline": "#8c706f",
+                      "tertiary": "#6d5e00",
+                      "on-surface-variant": "#584140",
+                      "on-primary": "#ffffff",
+                      "on-primary-fixed-variant": "#8c1520",
+                      "on-error-container": "#93000a",
+                      "surface-bright": "#f8f9fa",
+                      "surface-tint": "#ae2f34",
+                      "surface-container-highest": "#e1e3e4",
+                      "primary": "#ae2f34",
+                      "on-secondary-fixed-variant": "#00504c",
+                      "secondary-fixed-dim": "#5dd9d0",
+                      "on-error": "#ffffff",
+                      "surface-container-high": "#e7e8e9",
+                      "outline-variant": "#e0bfbd",
+                      "on-tertiary": "#ffffff",
+                      "surface": "#f8f9fa",
+                      "inverse-primary": "#ffb3b0",
+                      "error": "#ba1a1a",
+                      "surface-dim": "#d9dadb",
+                      "on-primary-container": "#6d0010",
+                      "on-background": "#191c1d"
+              },
+              "borderRadius": {
+                      "DEFAULT": "1rem",
+                      "lg": "2rem",
+                      "xl": "3rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-desktop": "64px",
+                      "lg": "48px",
+                      "base": "8px",
+                      "xl": "80px",
+                      "xs": "4px",
+                      "md": "24px",
+                      "sm": "12px",
+                      "margin-mobile": "16px",
+                      "gutter": "24px"
+              },
+              "fontFamily": {
+                      "headline-xl": ["Plus Jakarta Sans"],
+                      "label-md": ["Be Vietnam Pro"],
+                      "body-lg": ["Be Vietnam Pro"],
+                      "headline-md": ["Plus Jakarta Sans"],
+                      "headline-lg-mobile": ["Plus Jakarta Sans"],
+                      "label-sm": ["Be Vietnam Pro"],
+                      "headline-lg": ["Plus Jakarta Sans"],
+                      "body-md": ["Be Vietnam Pro"]
+              },
+              "fontSize": {
+                      "headline-xl": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                      "label-md": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                      "headline-lg-mobile": ["28px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "label-sm": ["12px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                      "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .holo-border {
+            background: linear-gradient(45deg, #ff6b6b, #fbe36a, #7cf6ec, #ffb3b0, #79f3ea);
+            background-size: 300% 300%;
+            animation: gradient-shift 4s ease infinite;
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .motion-bg {
+            background: linear-gradient(120deg, #F9FAFB, #F3E8FF, #F9FAFB);
+            background-size: 200% 200%;
+            animation: flow 8s linear infinite;
+        }
+        @keyframes flow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        .glow-shadow {
+            box-shadow: 0 0 40px rgba(255, 107, 107, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-background motion-bg min-h-screen text-on-background pb-32">
+<!-- TopAppBar -->
+<header class="fixed top-4 left-4 right-4 rounded-full bg-white/70 dark:bg-black/40 backdrop-blur-xl border-t border-l border-white/20 shadow-md shadow-primary/10 flex justify-between items-center px-4 py-2 w-[calc(100%-32px)] mx-auto z-50">
+<div class="flex items-center gap-sm hover:scale-105 transition-transform active:scale-95">
+<img class="w-10 h-10 rounded-full object-cover border-2 border-white/50" data-alt="A small, stylized circular avatar image of a whimsical character in a bright, optimistic light-mode palette. The character has energetic, soft features suitable for a social discovery app profile picture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmLItnBUIvTKk1ztVQfRZnfX7dnCBPib6K-7r7-8mvKB0WJDRG8vVdAKBzWaSad7PoL1QnWZkFnl4YcISgcS4-_GK2LPRMwAZmRAXKpP9OsPMbpKn5Z8oNFwOJqbYbvjmRcFhv1mF8z11cuMm2KzsCDBWYEXLcjx8s2y-SvcSHJGthRlkjmfzA_YxtvXwBsHEUXFz6IW_Rchtzd8-y6zHxlxvzAZijN4gXLdzPBVnE_R9Vmqxw2NEV"/>
+<span class="font-headline-md text-headline-md text-primary dark:text-primary-fixed-dim">Uncharted</span>
+</div>
+<div class="flex items-center gap-xs bg-surface-container-low px-3 py-1.5 rounded-full hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-secondary-container font-headline-md text-headline-md" style="font-variation-settings: 'FILL' 1;">diamond</span>
+<span class="font-label-md text-label-md text-on-surface-variant">1,250</span>
+</div>
+</header>
+<!-- Main Content -->
+<main class="pt-[100px] px-margin-mobile md:px-margin-desktop max-w-7xl mx-auto flex flex-col items-center gap-lg">
+<!-- Header Text -->
+<div class="text-center mt-md">
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Upgrade Potential</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-xs">Enhance your card's Rarity</p>
+</div>
+<!-- Central Holographic Card -->
+<div class="relative w-full max-w-sm aspect-[3/4] rounded-xl p-[4px] holo-border glow-shadow hover:scale-105 transition-transform duration-500 cursor-pointer group">
+<div class="absolute inset-0 bg-white/20 backdrop-blur-sm rounded-xl"></div>
+<div class="relative h-full w-full bg-surface-container-lowest rounded-[11px] overflow-hidden flex flex-col shadow-inner">
+<div class="h-1/2 w-full bg-surface-container relative">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A highly detailed, vibrant fantasy landscape inside a collectible card frame. Bright, optimistic colors with rolling hills, floating islands, and a soft pastel sky. The style is 3D stylized and gamified, blending soft minimalism with high saturation accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDsb5ZpND5urTBh5jCfOBDtEToVy3HStPfA0GYbZw6k_z1p3qalaMhpmZGt-5UyTHs9AFMbd62tmGoPJs4I-oEO7PJCAIooT1JyczZ_5SKB36B9SOC8M_TSAzYdvaoykevaT7G_xPU1cpxxmk08x9mYxd1nwHfyy_-z7x8o9C4ytwrMm-tyerD1ISsmWcdMnjsk67tG1MQJfKGGA3xMi347GNntgu81EreuyirsP0SUBQ7RLf_GPNoH"/>
+<div class="absolute top-sm right-sm bg-black/40 backdrop-blur-md px-2 py-1 rounded-full border border-white/20">
+<span class="font-label-sm text-label-sm text-white">Epic</span>
+</div>
+</div>
+<div class="flex-1 p-md flex flex-col justify-between z-10 bg-white/80 backdrop-blur-md">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Stellar Navigator</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-xs line-clamp-2">A legendary explorer of the vibrant horizons, guiding ships through cosmic dust.</p>
+</div>
+<div class="flex justify-between items-center bg-surface-container-low p-sm rounded-xl border border-white/50">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Power</span>
+<span class="font-headline-md text-headline-md text-primary">850</span>
+</div>
+<span class="material-symbols-outlined text-tertiary-container text-4xl" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+</div>
+</div>
+<!-- Hover Shine Effect -->
+<div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-tr from-transparent via-white/40 to-transparent transform -translate-x-full group-hover:translate-x-full ease-in-out"></div>
+</div>
+<!-- Stats & Progress -->
+<div class="w-full max-w-sm bg-white/70 backdrop-blur-xl rounded-xl p-md border-t border-l border-white/20 shadow-lg shadow-primary/5 flex flex-col gap-sm">
+<div class="flex justify-between items-end">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant">Evolution Progress</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold">Lvl 4 ➔ 5</span>
+</div>
+<div class="h-4 w-full bg-surface-container rounded-full overflow-hidden border border-white/30 relative">
+<div class="h-full bg-gradient-to-r from-primary-container to-secondary-container w-3/4 rounded-full"></div>
+<!-- Shimmer on progress bar -->
+<div class="absolute top-0 left-0 bottom-0 w-1/4 bg-white/30 skew-x-12 animate-[shimmer_2s_infinite]"></div>
+</div>
+<p class="text-center font-label-sm text-label-sm text-on-surface-variant mt-xs">Requires 500 Prisms to upgrade</p>
+</div>
+<!-- Action Button -->
+<button class="w-full max-w-sm mt-sm py-md px-lg bg-gradient-to-r from-primary-container to-tertiary-fixed rounded-full shadow-lg shadow-primary-container/30 hover:scale-105 hover:shadow-xl hover:shadow-primary-container/40 active:scale-95 transition-all duration-300 flex items-center justify-center gap-sm relative overflow-hidden group">
+<div class="absolute inset-0 bg-white/20 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+<span class="material-symbols-outlined text-on-primary font-headline-md" style="font-variation-settings: 'FILL' 1;">upgrade</span>
+<span class="font-headline-md text-headline-md text-on-primary relative z-10">Upgrade Rarity</span>
+</button>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-6 left-6 right-6 z-50 flex justify-around items-center h-20 px-2 bg-white/70 dark:bg-black/40 backdrop-blur-xl border-t border-l border-white/20 shadow-lg shadow-primary/20 rounded-full md:hidden">
+<a class="flex items-center justify-center text-on-surface-variant dark:text-surface-variant p-3 hover:bg-primary/10 transition-colors rounded-full active:scale-90 transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:-translate-y-1 transition-transform">public</span>
+</a>
+<a class="flex items-center justify-center text-on-surface-variant dark:text-surface-variant p-3 hover:bg-primary/10 transition-colors rounded-full active:scale-90 transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:-translate-y-1 transition-transform">style</span>
+</a>
+<a class="flex items-center justify-center text-on-surface-variant dark:text-surface-variant p-3 hover:bg-primary/10 transition-colors rounded-full active:scale-90 transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:-translate-y-1 transition-transform">photo_camera</span>
+</a>
+<!-- Active Tab: Build/Upgrades -->
+<a class="flex items-center justify-center bg-primary-container dark:bg-on-primary-fixed-variant text-on-primary-container dark:text-primary-fixed rounded-full p-3 hover:bg-primary/10 transition-colors active:scale-90 transition-all duration-200 shadow-md shadow-primary-container/20" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">build</span>
+</a>
+<a class="flex items-center justify-center text-on-surface-variant dark:text-surface-variant p-3 hover:bg-primary/10 transition-colors rounded-full active:scale-90 transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:-translate-y-1 transition-transform">settings</span>
+</a>
+</nav>
+<style>
+        @keyframes shimmer {
+            0% { transform: translateX(-150%) skewX(-15deg); }
+            100% { transform: translateX(300%) skewX(-15deg); }
+        }
+    </style>
+</body></html>
