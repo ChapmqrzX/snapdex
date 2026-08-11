@@ -3,8 +3,6 @@ import {Dimensions, Image, StyleSheet, Text, View} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import Animated, {
   Easing,
-  FadeInRight,
-  FadeOutLeft,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -38,64 +36,57 @@ export function RarityScreen({navigation}: Props) {
   }, [bounce]);
 
   const floatCard = useAnimatedStyle(() => ({
-    transform: [
-      {translateY: (bounce.value - 0.5) * 14},
-      {rotate: '6deg'},
-    ],
+    transform: [{translateY: (bounce.value - 0.5) * 14}, {rotate: '6deg'}],
   }));
 
   return (
-    <Animated.View
-      entering={FadeInRight.duration(380)}
-      exiting={FadeOutLeft.duration(280)}
-      style={styles.flex}>
-      <SoftBackground>
-        <Header left={<Text style={styles.mapIcon}>🗺️</Text>} />
-        <View style={styles.content}>
-          <View style={styles.illus}>
-            <View style={[styles.mapCircle, shadows.md]}>
-              <Image
-                source={{uri: ONBOARDING_MAP_IMAGE}}
-                style={styles.mapImage}
-              />
-            </View>
-            <Animated.View style={[styles.floatingCard, floatCard, shadows.lg]}>
-              <LinearGradient
-                colors={[colors.primaryContainer, colors.secondaryContainer]}
-                style={styles.floatingInner}>
-                <Text style={styles.star}>⭐</Text>
-              </LinearGradient>
-            </Animated.View>
-            <View style={styles.chip}>
-              <Text style={styles.chipText}>📍 Uncharted Territory</Text>
-            </View>
+    <SoftBackground>
+      <Header left={<Text style={styles.mapIcon}>🗺️</Text>} />
+      <View style={styles.content}>
+        <View style={styles.illus}>
+          <View style={[styles.mapCircle, shadows.md]}>
+            <Image
+              source={{uri: ONBOARDING_MAP_IMAGE}}
+              style={styles.mapImage}
+            />
           </View>
-
-          <GlassPanel style={styles.copy}>
-            <Text style={styles.title}>
-              Be the First to Snap in New Areas to Get Legendary Cards!
-            </Text>
-            <Text style={styles.body}>
-              Discover uncharted territories and capture unique moments. The
-              world is your canvas, and rare rewards await those who explore
-              first.
-            </Text>
-          </GlassPanel>
+          <Animated.View style={[styles.floatingCard, floatCard, shadows.lg]}>
+            <LinearGradient
+              colors={[colors.primaryContainer, colors.secondaryContainer]}
+              style={styles.floatingInner}>
+              <Text style={styles.star}>⭐</Text>
+            </LinearGradient>
+          </Animated.View>
+          <View style={styles.chip}>
+            <Text style={styles.chipText}>📍 Uncharted Territory</Text>
+          </View>
         </View>
 
-        <View style={styles.footer}>
-          <ProgressDots activeIndex={2} />
-          <Button title="Next  →" onPress={() => navigation.navigate('Paywall')} />
-        </View>
-      </SoftBackground>
-    </Animated.View>
+        <GlassPanel style={styles.copy}>
+          <Text style={styles.title}>
+            Be the First to Snap in New Areas to Get Legendary Cards!
+          </Text>
+          <Text style={styles.body}>
+            Discover uncharted territories and capture unique moments. The world
+            is your canvas, and rare rewards await those who explore first.
+          </Text>
+        </GlassPanel>
+      </View>
+
+      <View style={styles.footer}>
+        <ProgressDots activeIndex={2} />
+        <Button
+          title="Next  →"
+          onPress={() => navigation.navigate('Paywall')}
+        />
+      </View>
+    </SoftBackground>
   );
 }
 
 const size = Math.min(width * 0.78, 320);
 
 const styles = StyleSheet.create({
-  flex: {flex: 1},
   mapIcon: {fontSize: 28},
   content: {
     flex: 1,
@@ -168,6 +159,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen,
     paddingBottom: spacing.xl,
     gap: spacing.md,
+    zIndex: 10,
+    elevation: 10,
   },
 });
 

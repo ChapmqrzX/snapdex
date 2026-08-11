@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  Pressable,
   StyleSheet,
   Text,
   ViewStyle,
@@ -13,7 +14,6 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import {Pressable} from 'react-native-gesture-handler';
 import {
   animation,
   buttonMetrics,
@@ -81,13 +81,16 @@ export function Button({
           scale.value = withSpring(1, pressSpring);
         }}
         disabled={disabled || loading}
-        style={styles.pressable}>
+        style={({pressed}) => [styles.pressable, pressed && styles.pressed]}
+        hitSlop={8}
+        android_ripple={{color: 'rgba(255,255,255,0.2)'}}>
         <View
           style={[
             styles.base,
             variant === 'ghost' && styles.ghost,
             variant === 'upgrade' && styles.upgrade,
-            variant !== 'ghost' && variant !== 'upgrade' && {backgroundColor: bg},
+            variant !== 'ghost' &&
+              variant !== 'upgrade' && {backgroundColor: bg},
             variant !== 'ghost' && shadows.button,
           ]}>
           {loading ? (
@@ -115,6 +118,7 @@ export function Button({
 const styles = StyleSheet.create({
   fullWidth: {width: '100%'},
   pressable: {width: '100%'},
+  pressed: {opacity: 0.92},
   base: {
     height: buttonMetrics.height,
     borderRadius: buttonMetrics.borderRadius,

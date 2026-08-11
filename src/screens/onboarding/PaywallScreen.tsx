@@ -1,6 +1,5 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
-import Animated, {FadeInRight, FadeOutLeft} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {GlassPanel, ProgressDots} from '../../components';
@@ -15,10 +14,7 @@ export function PaywallScreen({}: Props) {
   const insets = useSafeAreaInsets();
 
   return (
-    <Animated.View
-      entering={FadeInRight.duration(380)}
-      exiting={FadeOutLeft.duration(280)}
-      style={styles.flex}>
+    <View style={styles.flex}>
       <View style={[styles.progressWrap, {paddingTop: insets.top + spacing.md}]}>
         <GlassPanel style={styles.progressChip}>
           <ProgressDots activeIndex={3} />
@@ -33,7 +29,7 @@ export function PaywallScreen({}: Props) {
         showSkip
         skipLabel="Not now — continue without buying"
       />
-    </Animated.View>
+    </View>
   );
 }
 

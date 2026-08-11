@@ -2,8 +2,6 @@ import React, {useEffect} from 'react';
 import {Dimensions, StyleSheet, Text, View} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import Animated, {
-  FadeInRight,
-  FadeOutLeft,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -32,54 +30,51 @@ export function HookScreen({navigation}: Props) {
   }, [floatY]);
 
   const floatStyle = useAnimatedStyle(() => ({
-    transform: [{translateY: (floatY.value - 0.5) * 16}, {rotate: `${floatY.value * 6 - 3}deg`}],
+    transform: [
+      {translateY: (floatY.value - 0.5) * 16},
+      {rotate: `${floatY.value * 6 - 3}deg`},
+    ],
   }));
 
   return (
-    <Animated.View
-      entering={FadeInRight.duration(380)}
-      exiting={FadeOutLeft.duration(280)}
-      style={styles.flex}>
-      <SoftBackground>
-        <Header left={<Text style={styles.mapIcon}>🗺️</Text>} />
-        <View style={styles.content}>
-          <View style={styles.heroWrap}>
-            <View style={styles.glow} />
-            <Animated.View style={[styles.phone, floatStyle]}>
-              <LinearGradient
-                colors={[colors.secondaryContainer, colors.secondaryFixedDim]}
-                style={styles.phoneFace}>
-                <View style={styles.landmark}>
-                  <Text style={styles.landmarkEmoji}>✨</Text>
-                </View>
-              </LinearGradient>
-            </Animated.View>
-          </View>
-
-          <GlassPanel style={styles.copyPanel}>
-            <Text style={styles.title}>Explore & Capture Your World!</Text>
-            <Text style={styles.body}>
-              Discover hidden gems, snap beautiful moments, and share your
-              adventures with a community of explorers.
-            </Text>
-          </GlassPanel>
+    <SoftBackground>
+      <Header left={<Text style={styles.mapIcon}>🗺️</Text>} />
+      <View style={styles.content}>
+        <View style={styles.heroWrap}>
+          <View style={styles.glow} />
+          <Animated.View style={[styles.phone, floatStyle]}>
+            <LinearGradient
+              colors={[colors.secondaryContainer, colors.secondaryFixedDim]}
+              style={styles.phoneFace}>
+              <View style={styles.landmark}>
+                <Text style={styles.landmarkEmoji}>✨</Text>
+              </View>
+            </LinearGradient>
+          </Animated.View>
         </View>
 
-        <View style={styles.footer}>
-          <ProgressDots activeIndex={0} />
-          <Button
-            title="Next  →"
-            onPress={() => navigation.navigate('Mechanic')}
-            style={styles.cta}
-          />
-        </View>
-      </SoftBackground>
-    </Animated.View>
+        <GlassPanel style={styles.copyPanel}>
+          <Text style={styles.title}>Explore & Capture Your World!</Text>
+          <Text style={styles.body}>
+            Discover hidden gems, snap beautiful moments, and share your
+            adventures with a community of explorers.
+          </Text>
+        </GlassPanel>
+      </View>
+
+      <View style={styles.footer}>
+        <ProgressDots activeIndex={0} />
+        <Button
+          title="Next  →"
+          onPress={() => navigation.navigate('Mechanic')}
+          style={styles.cta}
+        />
+      </View>
+    </SoftBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: {flex: 1},
   mapIcon: {fontSize: 28},
   content: {
     flex: 1,
@@ -148,6 +143,8 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
     gap: spacing.md,
     alignItems: 'center',
+    zIndex: 10,
+    elevation: 10,
   },
   cta: {maxWidth: 280, alignSelf: 'center'},
 });

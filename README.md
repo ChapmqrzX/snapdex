@@ -1,21 +1,29 @@
-# Cat Me If u Can (Expo SDK 54)
+# SnapDex (Expo SDK 54)
 
-App Store'daki **Expo Go** ile uyumlu (SDK 54).
+## Bilgisayar kapalıyken kullanım
 
-## iPhone
+API zaten bulutta: `https://snapdex-api.onrender.com`  
+Bu PC’de `npm run server` **açmana gerek yok**.
 
-1. Expo Go kurulu olsun (App Store sürümü yeterli)
-2.
+Telefonda PC’siz kullanmak için **Expo Go yetmez** (Expo Go, JS’i bu bilgisayardan alır). Android’e **APK** kur:
 
 ```bash
 cd C:\dev\CatMeExpo
-npx expo start --clear
+npx eas-cli build -p android --profile preview
 ```
 
-3. QR kodu Expo Go ile tara (aynı Wi‑Fi)
+Bitince Expo sayfasındaki APK linkini telefona indirip kur. İki telefona da aynı APK yeter.
 
-Bağlanmazsa:
+## Geliştirme (PC açıkken)
 
 ```bash
-npx expo start --tunnel
+cd C:\dev\CatMeExpo
+npx expo start
 ```
+
+QR ile Expo Go — sadece geliştirme içindir.
+
+## Sunucu (Render)
+
+Arkadaşlık / multiplayer Render’da. Kod güncellemesi için `server/` klasörünü Render’a deploy et.
+Free planda ilk istek ~30 sn sürebilir (uyku); uygulama otomatik uyandırır.

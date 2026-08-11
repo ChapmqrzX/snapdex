@@ -11,7 +11,6 @@ import {
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Button, GlassPanel, SoftBackground} from '../components';
 import {useAppStore} from '../store/useAppStore';
-import {API_BASE_URL} from '../api/config';
 import {borderRadius, colors, spacing, typography} from '../theme';
 
 export function LoginScreen() {
@@ -26,9 +25,9 @@ export function LoginScreen() {
       const result = await login(name || 'Explorer');
       if (!result.ok) {
         Alert.alert(
-          'Server offline',
+          'Bağlantı',
           result.message ||
-            `Cannot reach ${API_BASE_URL}. Start the SnapDex server and use the same Wi‑Fi.`,
+            'Sunucu şu an yanıt vermiyor. Render uyku modundan uyanıyor olabilir — 30 sn bekleyip tekrar dene.',
         );
         return;
       }

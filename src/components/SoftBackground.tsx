@@ -13,13 +13,14 @@ export function SoftBackground({children, style}: SoftBackgroundProps) {
   return (
     <View style={[styles.root, style]}>
       <LinearGradient
+        pointerEvents="none"
         colors={[...colors.gradients.softSky]}
         start={{x: 0, y: 0}}
         end={{x: 1, y: 1}}
         style={StyleSheet.absoluteFill}
       />
-      <View style={styles.blobTurquoise} />
-      <View style={styles.blobCoral} />
+      <View pointerEvents="none" style={styles.blobTurquoise} />
+      <View pointerEvents="none" style={styles.blobCoral} />
       {children}
     </View>
   );

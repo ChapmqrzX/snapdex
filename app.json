@@ -57,6 +57,12 @@
           "photosPermission": "Allow SnapDex to access your photos for your profile picture."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "apiUrl": "https://snapdex-api.onrender.com",
+      "eas": {
+        "projectId": "a437b032-737d-487a-ab55-da42d2f5b64a"
+      }
+    }
   }
 }

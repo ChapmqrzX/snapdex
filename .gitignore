@@ -40,3 +40,8 @@ yarn-error.*
 /ios
 /android
 server/data/
+
+# local QR / debug captures
+expo-qr.png
+expo-8081-qr.png
+*.png.local

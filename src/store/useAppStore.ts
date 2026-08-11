@@ -5,12 +5,27 @@ import type {CatCard, RarityFilter} from '../types';
 import {
   FREE_TRIAL_PRISMS,
   getUpgradeCost,
+  getUpgradeXpCost,
   getDeleteRefund,
   MAX_CARD_LEVEL,
   PRISM_PACKAGES,
   rarityForLevel,
   rollScoreForRarity,
 } from '../data/mockData';
+import {
+  canClaimDailyReward,
+  dailyRewardForDate,
+} from '../data/dailyReward';
+import {
+  dayKey,
+  pickRandomZone,
+  questsForDay,
+  rarityBumpForReward,
+  captureMatchesQuest,
+  questMissReason,
+  type ExploreZoneId,
+  type QuestDef,
+} from '../data/quests';
 import {
   onlineAcceptTradeInvite,
   onlineCancelTrade,
@@ -42,11 +57,15 @@ export type PublicProfile = {
   memoryCount: number;
   /** Always length 3; empty podium slots are null */
   podiumCards: (CatCard | null)[];
+  online?: boolean;
+  lastSeenAt?: string | null;
 };
 
 type AccountData = {
   cards: CatCard[];
   prismBalance: number;
+  /** Optional in older saves; writeAccount preserves previous */
+  xpBalance?: number;
   selectedCardId: string | null;
   hasUsedFreeTrial: boolean;
   avatarUri?: string | null;
@@ -57,6 +76,8 @@ type AccountData = {
   friendKeys?: string[];
   incomingRequests?: string[];
   outgoingRequests?: string[];
+  /** YYYY-MM-DD of last claimed daily login reward */
+  dailyRewardClaimedDay?: string;
 };
 
 type PodiumSlots = [string | null, string | null, string | null];
@@ -83,6 +104,8 @@ interface AppState {
   /** JWT for SnapDex multiplayer API */
   authToken: string | null;
   prismBalance: number;
+  /** Free progression from daily quests */
+  xpBalance: number;
   cards: CatCard[];
   selectedCardId: string | null;
   rarityFilter: RarityFilter;
@@ -97,6 +120,15 @@ interface AppState {
   /** Free trial selected before login — applied once per account only */
   pendingFreeTrial: boolean;
   accounts: Record<string, AccountData>;
+
+  /** Exploration quests — resets each calendar day */
+  questDayKey: string;
+  questProgress: Record<string, number>;
+  questCompletedIds: string[];
+  activeQuestId: string | null;
+  zonesVisitedToday: ExploreZoneId[];
+  /** Last day the daily login gift was claimed */
+  dailyRewardClaimedDay: string;
 
   completeOnboarding: () => void;
   resetOnboarding: () => void;
@@ -115,11 +147,29 @@ interface AppState {
   addPrisms: (amount: number) => void;
   spendPrisms: (amount: number) => boolean;
   addCard: (card: CatCard) => void;
+  ensureDailyQuests: () => void;
+  setActiveQuest: (questId: string | null) => void;
+  claimDailyReward: () => {
+    ok: boolean;
+    message: string;
+  };
+  applyCaptureToQuests: (opts?: {
+    tag?: 'historic' | 'park' | 'water' | null;
+    cardId?: string;
+  }) => {
+    zoneId: ExploreZoneId;
+    completed: {quest: QuestDef; prisms: number; rare: boolean}[];
+    message: string;
+    missed?: string;
+  };
   renameCard: (id: string, name: string) => void;
   deleteCard: (id: string) => {refunded: number};
   selectCard: (id: string | null) => void;
   setRarityFilter: (filter: RarityFilter) => void;
-  upgradeCard: (id: string) => {
+  upgradeCard: (
+    id: string,
+    payWith?: 'prisms' | 'xp',
+  ) => {
     ok: boolean;
     message: string;
     needsPaywall?: boolean;
@@ -200,6 +250,7 @@ function emptyAccount(prismBalance = 0, displayName = 'Explorer'): AccountData {
   return {
     cards: [],
     prismBalance,
+    xpBalance: 0,
     selectedCardId: null,
     hasUsedFreeTrial: prismBalance > 0,
     avatarUri: null,
@@ -222,6 +273,7 @@ function readAccount(
   return {
     cards: cloneCards(raw.cards ?? []),
     prismBalance: raw.prismBalance ?? 0,
+    xpBalance: raw.xpBalance ?? 0,
     selectedCardId: raw.selectedCardId ?? null,
     hasUsedFreeTrial: !!raw.hasUsedFreeTrial,
     avatarUri: raw.avatarUri ?? null,
@@ -230,6 +282,7 @@ function readAccount(
     friendKeys: [...(raw.friendKeys ?? [])],
     incomingRequests: [...(raw.incomingRequests ?? [])],
     outgoingRequests: [...(raw.outgoingRequests ?? [])],
+    dailyRewardClaimedDay: raw.dailyRewardClaimedDay ?? '',
   };
 }
 
@@ -244,6 +297,10 @@ function writeAccount(
     [key]: {
       cards: cloneCards(data.cards),
       prismBalance: data.prismBalance,
+      xpBalance:
+        data.xpBalance !== undefined
+          ? data.xpBalance
+          : (prev?.xpBalance ?? 0),
       selectedCardId: data.selectedCardId,
       hasUsedFreeTrial: data.hasUsedFreeTrial,
       avatarUri:
@@ -261,6 +318,10 @@ function writeAccount(
       outgoingRequests: [
         ...(data.outgoingRequests ?? prev?.outgoingRequests ?? []),
       ],
+      dailyRewardClaimedDay:
+        data.dailyRewardClaimedDay !== undefined
+          ? data.dailyRewardClaimedDay
+          : (prev?.dailyRewardClaimedDay ?? ''),
     },
   };
 }
@@ -294,6 +355,7 @@ export const useAppStore = create<AppState>()(
       activeAccountKey: null,
       authToken: null,
       prismBalance: 0,
+      xpBalance: 0,
       cards: [],
       selectedCardId: null,
       rarityFilter: 'all',
@@ -306,6 +368,12 @@ export const useAppStore = create<AppState>()(
       pendingPrismGrant: 0,
       pendingFreeTrial: false,
       accounts: {},
+      questDayKey: '',
+      questProgress: {},
+      questCompletedIds: [],
+      activeQuestId: null,
+      zonesVisitedToday: [],
+      dailyRewardClaimedDay: '',
 
       completeOnboarding: () => set({hasCompletedOnboarding: true}),
 
@@ -389,6 +457,12 @@ export const useAppStore = create<AppState>()(
           const podiumCardIds = normalizePodium(user.podiumCardIds);
           const selectedCardId = user.selectedCardId;
           const avatarUri = user.avatarUri ?? null;
+          const xpBalance = localKnown
+            ? readAccount(state.accounts, key).xpBalance
+            : 0;
+          const dailyRewardClaimedDay = localKnown
+            ? readAccount(state.accounts, key).dailyRewardClaimedDay ?? ''
+            : '';
 
           set({
             isLoggedIn: true,
@@ -397,6 +471,8 @@ export const useAppStore = create<AppState>()(
             userName: user.displayName || display,
             cards,
             prismBalance,
+            xpBalance,
+            dailyRewardClaimedDay,
             selectedCardId,
             hasUsedFreeTrial,
             avatarUri,
@@ -408,11 +484,13 @@ export const useAppStore = create<AppState>()(
             accounts: writeAccount(state.accounts, key, {
               cards,
               prismBalance,
+              xpBalance,
               selectedCardId,
               hasUsedFreeTrial,
               avatarUri,
               podiumCardIds,
               displayName: user.displayName || display,
+              dailyRewardClaimedDay,
             }),
           });
 
@@ -534,10 +612,12 @@ export const useAppStore = create<AppState>()(
           accounts = writeAccount(accounts, state.activeAccountKey, {
             cards: state.cards,
             prismBalance: state.prismBalance,
+            xpBalance: state.xpBalance,
             selectedCardId: state.selectedCardId,
             hasUsedFreeTrial: state.hasUsedFreeTrial,
             avatarUri: state.avatarUri,
             podiumCardIds: state.podiumCardIds,
+            dailyRewardClaimedDay: state.dailyRewardClaimedDay,
           });
         }
         set({
@@ -549,6 +629,8 @@ export const useAppStore = create<AppState>()(
           isPaywallOpen: false,
           cards: [],
           prismBalance: 0,
+          xpBalance: 0,
+          dailyRewardClaimedDay: '',
           selectedCardId: null,
           hasUsedFreeTrial: false,
           pendingPrismGrant: 0,
@@ -705,6 +787,212 @@ export const useAppStore = create<AppState>()(
         void get().syncToServer();
       },
 
+      ensureDailyQuests: () => {
+        const today = dayKey();
+        const state = get();
+        if (state.questDayKey === today) {
+          return;
+        }
+        const {featured} = questsForDay(today);
+        set({
+          questDayKey: today,
+          questProgress: {},
+          questCompletedIds: [],
+          zonesVisitedToday: [],
+          activeQuestId: featured.id,
+        });
+      },
+
+      setActiveQuest: questId => {
+        get().ensureDailyQuests();
+        set({activeQuestId: questId});
+      },
+
+      claimDailyReward: () => {
+        const state = get();
+        if (!state.isLoggedIn) {
+          return {ok: false, message: 'Not logged in'};
+        }
+        const reward = dailyRewardForDate();
+        if (!canClaimDailyReward(state.dailyRewardClaimedDay)) {
+          return {ok: false, message: 'Bugünkü ödül zaten alındı.'};
+        }
+
+        let prismBalance = state.prismBalance;
+        let xpBalance = state.xpBalance;
+        if (reward.kind === 'prisms') {
+          prismBalance += reward.amount;
+        } else {
+          xpBalance += reward.amount;
+        }
+
+        const accountKey = state.activeAccountKey;
+        set({
+          prismBalance,
+          xpBalance,
+          dailyRewardClaimedDay: reward.day,
+          ...(accountKey
+            ? {
+                accounts: writeAccount(state.accounts, accountKey, {
+                  cards: state.cards,
+                  prismBalance,
+                  xpBalance,
+                  selectedCardId: state.selectedCardId,
+                  hasUsedFreeTrial: state.hasUsedFreeTrial,
+                  dailyRewardClaimedDay: reward.day,
+                }),
+              }
+            : {}),
+        });
+        void get().syncToServer();
+        return {
+          ok: true,
+          message:
+            reward.kind === 'prisms'
+              ? `+${reward.amount} 💎 Pazar ödülü alındı!`
+              : `+${reward.amount} XP günlük giriş alındı!`,
+        };
+      },
+
+      applyCaptureToQuests: (opts = {}) => {
+        get().ensureDailyQuests();
+        const state = get();
+        const today = dayKey();
+        const {all} = questsForDay(today);
+        const zoneId = pickRandomZone();
+        const hour = new Date().getHours();
+        const ctx = {
+          hour,
+          zoneId,
+          tag: opts.tag ?? null,
+          activeQuestId: state.activeQuestId,
+        };
+
+        const activeQuest =
+          all.find(q => q.id === state.activeQuestId) ?? null;
+
+        // Zone visits only count toward an active zones quest
+        let zonesVisitedToday = [...state.zonesVisitedToday];
+        const zonesQuestActive = activeQuest?.kind === 'zones';
+        if (zonesQuestActive && !zonesVisitedToday.includes(zoneId)) {
+          zonesVisitedToday = [...zonesVisitedToday, zoneId];
+        }
+
+        const progress = {...state.questProgress};
+        const completedIds = [...state.questCompletedIds];
+        const newlyCompleted: {quest: QuestDef; prisms: number; rare: boolean}[] =
+          [];
+
+        for (const quest of all) {
+          if (completedIds.includes(quest.id)) {
+            continue;
+          }
+          if (!captureMatchesQuest(quest, ctx)) {
+            continue;
+          }
+
+          if (quest.kind === 'zones') {
+            progress[quest.id] = zonesVisitedToday.length;
+          } else {
+            progress[quest.id] = (progress[quest.id] ?? 0) + 1;
+          }
+
+          if ((progress[quest.id] ?? 0) >= quest.target) {
+            completedIds.push(quest.id);
+            newlyCompleted.push({
+              quest,
+              prisms: quest.rewardPrisms,
+              rare: quest.grantRare,
+            });
+          }
+        }
+
+        let prismBalance = state.prismBalance;
+        let xpBalance = state.xpBalance;
+        let cards = state.cards;
+        let totalPrisms = 0;
+        let totalXp = 0;
+        let anyRare = false;
+
+        for (const win of newlyCompleted) {
+          prismBalance += win.prisms;
+          xpBalance += win.quest.rewardXp;
+          totalPrisms += win.prisms;
+          totalXp += win.quest.rewardXp;
+          if (win.rare && opts.cardId) {
+            anyRare = true;
+            const bump = rarityBumpForReward(true);
+            if (bump) {
+              cards = cards.map(c =>
+                c.id === opts.cardId
+                  ? {
+                      ...c,
+                      rarity: bump.rarity,
+                      level: Math.max(c.level, bump.level),
+                      score: rollScoreForRarity(bump.rarity),
+                    }
+                  : c,
+              );
+            }
+          }
+        }
+
+        const patch: Partial<AppState> = {
+          questProgress: progress,
+          questCompletedIds: completedIds,
+          zonesVisitedToday,
+          prismBalance,
+          xpBalance,
+          cards,
+        };
+
+        if (state.isLoggedIn && state.activeAccountKey) {
+          patch.accounts = writeAccount(state.accounts, state.activeAccountKey, {
+            cards,
+            prismBalance,
+            xpBalance,
+            selectedCardId: state.selectedCardId,
+            hasUsedFreeTrial: state.hasUsedFreeTrial,
+          });
+        }
+
+        set(patch);
+        if (newlyCompleted.length > 0) {
+          void get().syncToServer();
+        }
+
+        const lines = newlyCompleted.map(
+          w =>
+            `${w.quest.emoji} ${w.quest.title} — ${w.quest.rewardLabel}`,
+        );
+        let message =
+          newlyCompleted.length === 0
+            ? ''
+            : `Görev tamamlandı!\n${lines.join('\n')}${
+                totalXp ? `\n+${totalXp} XP` : ''
+              }${totalPrisms ? `\n+${totalPrisms} 💎` : ''}${
+                anyRare ? '\nAnın Rare oldu!' : ''
+              }`;
+
+        // Feedback when active quest did not count
+        let missed = '';
+        if (
+          activeQuest &&
+          !completedIds.includes(activeQuest.id) &&
+          !newlyCompleted.some(w => w.quest.id === activeQuest.id) &&
+          !captureMatchesQuest(activeQuest, ctx)
+        ) {
+          missed =
+            questMissReason(activeQuest, hour) ||
+            'Aktif görev bu kare için sayılmadı — ödül yok.';
+          if (!message) {
+            message = missed;
+          }
+        }
+
+        return {zoneId, completed: newlyCompleted, message, missed};
+      },
+
       renameCard: (id, name) =>
         set(state => {
           const trimmed = name.trim();
@@ -785,7 +1073,7 @@ export const useAppStore = create<AppState>()(
 
       setRarityFilter: filter => set({rarityFilter: filter}),
 
-      upgradeCard: id => {
+      upgradeCard: (id, payWith = 'prisms') => {
         const state = get();
         if (!state.isLoggedIn || !state.activeAccountKey) {
           return {ok: false, message: 'Not logged in'};
@@ -797,15 +1085,25 @@ export const useAppStore = create<AppState>()(
         if (card.level >= MAX_CARD_LEVEL) {
           return {ok: false, message: 'Already Iconic — max evolution'};
         }
-        const cost = getUpgradeCost(card.level);
-        if (cost == null) {
+
+        const prismCost = getUpgradeCost(card.level);
+        const xpCost = getUpgradeXpCost(card.level);
+        if (prismCost == null || xpCost == null) {
           return {ok: false, message: 'Cannot upgrade further'};
         }
-        if (state.prismBalance < cost) {
+
+        if (payWith === 'xp') {
+          if (state.xpBalance < xpCost) {
+            return {
+              ok: false,
+              message: `Not enough XP — need ${xpCost} XP (quests grant ~80/day).`,
+            };
+          }
+        } else if (state.prismBalance < prismCost) {
           set({isPaywallOpen: true, paywallReason: 'depleted'});
           return {
             ok: false,
-            message: 'Not enough Prisms — top up to keep developing.',
+            message: 'Not enough Prisms — top up or use XP from quests.',
             needsPaywall: true,
           };
         }
@@ -813,7 +1111,12 @@ export const useAppStore = create<AppState>()(
         const nextLevel = card.level + 1;
         const nextRarity = rarityForLevel(nextLevel);
         const nextScore = rollScoreForRarity(nextRarity);
-        const nextBalance = state.prismBalance - cost;
+        const nextPrism =
+          payWith === 'prisms'
+            ? state.prismBalance - prismCost
+            : state.prismBalance;
+        const nextXp =
+          payWith === 'xp' ? state.xpBalance - xpCost : state.xpBalance;
         const cards = state.cards.map(c =>
           c.id === id
             ? {
@@ -831,22 +1134,27 @@ export const useAppStore = create<AppState>()(
             : c,
         );
         set({
-          prismBalance: nextBalance,
+          prismBalance: nextPrism,
+          xpBalance: nextXp,
           cards,
           accounts: writeAccount(state.accounts, state.activeAccountKey, {
             cards,
-            prismBalance: nextBalance,
+            prismBalance: nextPrism,
+            xpBalance: nextXp,
             selectedCardId: state.selectedCardId,
             hasUsedFreeTrial: state.hasUsedFreeTrial,
           }),
-          ...(nextBalance <= 0
+          ...(payWith === 'prisms' && nextPrism <= 0
             ? {isPaywallOpen: true, paywallReason: 'depleted' as const}
             : {}),
         });
         void get().syncToServer();
         return {
           ok: true,
-          message: `Evolved to Level ${nextLevel} — ${nextRarity}!`,
+          message:
+            payWith === 'xp'
+              ? `Evolved with XP to Level ${nextLevel} — ${nextRarity}! (−${xpCost} XP)`
+              : `Evolved to Level ${nextLevel} — ${nextRarity}! (−${prismCost} 💎)`,
         };
       },
 
@@ -1157,6 +1465,12 @@ export const useAppStore = create<AppState>()(
         userName: state.userName,
         pendingPrismGrant: state.pendingPrismGrant,
         pendingFreeTrial: state.pendingFreeTrial,
+        questDayKey: state.questDayKey,
+        questProgress: state.questProgress,
+        questCompletedIds: state.questCompletedIds,
+        activeQuestId: state.activeQuestId,
+        zonesVisitedToday: state.zonesVisitedToday,
+        dailyRewardClaimedDay: state.dailyRewardClaimedDay,
         accounts: Object.fromEntries(
           Object.entries(state.accounts).map(([key, acc]) => [
             key,
@@ -1191,6 +1505,8 @@ export const useAppStore = create<AppState>()(
           state.hasUsedFreeTrial = false;
           state.cards = [];
           state.prismBalance = 0;
+          state.xpBalance = 0;
+          state.dailyRewardClaimedDay = '';
           state.selectedCardId = null;
           state.userName = 'Explorer';
           state.avatarUri = null;
@@ -1201,6 +1517,8 @@ export const useAppStore = create<AppState>()(
         const cards = dedupeCards(acc.cards);
         state.cards = cards;
         state.prismBalance = acc.prismBalance;
+        state.xpBalance = acc.xpBalance ?? 0;
+        state.dailyRewardClaimedDay = acc.dailyRewardClaimedDay ?? '';
         state.selectedCardId = acc.selectedCardId;
         state.hasUsedFreeTrial = acc.hasUsedFreeTrial;
         state.avatarUri = acc.avatarUri ?? null;

@@ -1,6 +1,5 @@
 import React from 'react';
-import {Alert, Image, StyleSheet, Text, View} from 'react-native';
-import {Pressable} from 'react-native-gesture-handler';
+import {Alert, Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Button, Header, SoftBackground} from '../components';
 import {useAppStore} from '../store/useAppStore';
@@ -11,6 +10,7 @@ export function SettingsScreen() {
   const userName = useAppStore(s => s.userName);
   const avatarUri = useAppStore(s => s.avatarUri);
   const prismBalance = useAppStore(s => s.prismBalance);
+  const xpBalance = useAppStore(s => s.xpBalance);
   const cards = useAppStore(s => s.cards);
   const completeOnboarding = useAppStore(s => s.completeOnboarding);
   const resetOnboarding = useAppStore(s => s.resetOnboarding);
@@ -40,7 +40,7 @@ export function SettingsScreen() {
         </View>
         <Text style={styles.name}>{userName}</Text>
         <Text style={styles.prisms}>
-          💎 {prismBalance.toLocaleString()} Prisms
+          💎 {prismBalance.toLocaleString()} Prisms · ⭐ {xpBalance.toLocaleString()} XP
         </Text>
         <Text style={styles.meta}>{cards.length} memories in Uncharted</Text>
         <Text style={styles.editHint}>Tap to edit profile & podium ›</Text>

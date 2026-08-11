@@ -8,7 +8,8 @@ module.exports = ({config}) => ({
     ...(appJson.expo.extra || {}),
     apiUrl: process.env.EXPO_PUBLIC_API_URL || 'https://snapdex-api.onrender.com',
     eas: {
-      projectId: process.env.EAS_PROJECT_ID || undefined,
+      ...(appJson.expo.extra?.eas || {}),
+      projectId: 'a437b032-737d-487a-ab55-da42d2f5b64a',
     },
   },
 });

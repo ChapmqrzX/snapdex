@@ -3,6 +3,7 @@ import {
   Alert,
   Image,
   Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,7 +11,6 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import {Pressable} from 'react-native-gesture-handler';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
 import {Button, Header, MemoryCard, SoftBackground} from '../components';

@@ -1,7 +1,9 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   Alert,
   Image,
+  Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,12 +18,18 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import {Pressable} from 'react-native-gesture-handler';
 import {useNavigation} from '@react-navigation/native';
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Header, SoftBackground} from '../components';
 import {useAppStore, type FriendshipStatus, type PublicProfile} from '../store/useAppStore';
+import {
+  dayKey,
+  EXPLORE_ZONES,
+  questsForDay,
+  questsFromOtherDays,
+  type QuestDef,
+} from '../data/quests';
 import {
   onlineFriendsBundle,
   onlinePeople,
@@ -32,10 +40,11 @@ import {displayImageUri} from '../api/media';
 import {animation, borderRadius, colors, shadows, spacing, typography} from '../theme';
 import type {MainTabParamList, RootStackParamList} from '../navigation/types';
 
-type MapTab = 'map' | 'friends' | 'people';
+type MapTab = 'map' | 'quests' | 'friends' | 'people';
 
 const MAP_TABS: {key: MapTab; label: string}[] = [
   {key: 'map', label: 'Map'},
+  {key: 'quests', label: 'Quests'},
   {key: 'friends', label: 'Friends'},
   {key: 'people', label: 'People'},
 ];
@@ -120,6 +129,7 @@ function PersonRow({
           {profile.displayName}
         </Text>
         <Text style={styles.personSub} numberOfLines={1}>
+          {profile.online ? '● Çevrimiçi · ' : ''}
           {profile.memoryCount} memories · @{profile.key}
         </Text>
       </View>
@@ -134,6 +144,13 @@ export function MapScreen() {
   const prismBalance = useAppStore(s => s.prismBalance);
   const cards = useAppStore(s => s.cards);
   const selectCard = useAppStore(s => s.selectCard);
+  const ensureDailyQuests = useAppStore(s => s.ensureDailyQuests);
+  const setActiveQuest = useAppStore(s => s.setActiveQuest);
+  const activeQuestId = useAppStore(s => s.activeQuestId);
+  const questProgress = useAppStore(s => s.questProgress);
+  const questCompletedIds = useAppStore(s => s.questCompletedIds);
+  const zonesVisitedToday = useAppStore(s => s.zonesVisitedToday);
+  const xpBalance = useAppStore(s => s.xpBalance);
   const authToken = useAppStore(s => s.authToken);
   const sendFriendRequest = useAppStore(s => s.sendFriendRequest);
   const acceptFriendRequest = useAppStore(s => s.acceptFriendRequest);
@@ -153,6 +170,8 @@ export function MapScreen() {
   );
   const [trades, setTrades] = useState<ApiTradeSession[]>([]);
   const [socialError, setSocialError] = useState<string | null>(null);
+  const [socialRefreshing, setSocialRefreshing] = useState(false);
+  const socialLoadSeq = useRef(0);
   const fog = useSharedValue(0.7);
 
   const filteredPeople = useMemo(() => {
@@ -167,10 +186,50 @@ export function MapScreen() {
     );
   }, [people, peopleQuery]);
 
-  const loadSocial = async () => {
+  useEffect(() => {
+    ensureDailyQuests();
+  }, [ensureDailyQuests]);
+
+  const dailyQuests = useMemo(
+    () => questsForDay(dayKey()),
+    [questCompletedIds, questProgress],
+  );
+  const otherDayQuests = useMemo(
+    () => questsFromOtherDays(dayKey()),
+    [questCompletedIds, questProgress],
+  );
+
+  const startQuest = (quest: QuestDef) => {
+    setActiveQuest(quest.id);
+    Alert.alert(
+      `${quest.emoji} ${quest.title}`,
+      `${quest.description}\n\nÖdül: ${quest.rewardLabel}\n\nKameraya geçip anını yakala!`,
+      [
+        {text: 'Later', style: 'cancel'},
+        {
+          text: 'Snap now →',
+          onPress: () => tabNavigation.navigate('Camera'),
+        },
+      ],
+    );
+  };
+
+  const previewOtherDayQuest = (quest: QuestDef, whenLabel: string) => {
+    Alert.alert(
+      `${quest.emoji} ${quest.title}`,
+      `${quest.description}\n\nÖdül: ${quest.rewardLabel}\n\nBu görev ${whenLabel.toLowerCase()} aktif olacak. Bugün yalnızca günlük 5 görevi tamamlayabilirsin.`,
+      [{text: 'Tamam'}],
+    );
+  };
+
+  const loadSocial = async (opts?: {pull?: boolean}) => {
     if (!authToken) {
-      setSocialError('Not connected to server — log out and log in again.');
+      setSocialError('Sunucuya bağlı değil — çıkış yapıp tekrar giriş dene.');
       return;
+    }
+    const seq = ++socialLoadSeq.current;
+    if (opts?.pull) {
+      setSocialRefreshing(true);
     }
     try {
       const [users, bundle, pendingTrades] = await Promise.all([
@@ -178,6 +237,9 @@ export function MapScreen() {
         onlineFriendsBundle(authToken),
         onlineTrades(authToken),
       ]);
+      if (seq !== socialLoadSeq.current) {
+        return;
+      }
       setPeople(
         users.map(u => ({
           key: u.key,
@@ -185,6 +247,8 @@ export function MapScreen() {
           avatarUri: u.avatarUri,
           memoryCount: u.memoryCount,
           podiumCards: u.podiumCards,
+          online: !!u.online,
+          lastSeenAt: u.lastSeenAt ?? null,
         })),
       );
       setFriends(
@@ -194,6 +258,8 @@ export function MapScreen() {
           avatarUri: u.avatarUri,
           memoryCount: u.memoryCount,
           podiumCards: u.podiumCards,
+          online: !!u.online,
+          lastSeenAt: u.lastSeenAt ?? null,
         })),
       );
       setIncoming(
@@ -203,6 +269,8 @@ export function MapScreen() {
           avatarUri: u.avatarUri,
           memoryCount: u.memoryCount,
           podiumCards: u.podiumCards,
+          online: !!u.online,
+          lastSeenAt: u.lastSeenAt ?? null,
         })),
       );
       const nextStatuses: Record<string, FriendshipStatus> = {};
@@ -219,9 +287,16 @@ export function MapScreen() {
       setTrades(pendingTrades);
       setSocialError(null);
     } catch (e) {
+      if (seq !== socialLoadSeq.current) {
+        return;
+      }
       setSocialError(
         e instanceof Error ? e.message : 'Could not load social data',
       );
+    } finally {
+      if (seq === socialLoadSeq.current) {
+        setSocialRefreshing(false);
+      }
     }
   };
 
@@ -315,7 +390,9 @@ export function MapScreen() {
         glass
         showProfile
         showPrisms
+        showXp
         prismBalance={prismBalance}
+        xpBalance={xpBalance}
       />
 
       <View style={styles.tabShell}>
@@ -343,19 +420,29 @@ export function MapScreen() {
       {tab === 'map' ? (
         <>
           <View style={styles.searchShell}>
-            <View style={[styles.searchBar, shadows.md]}>
-              <Text style={styles.searchIcon}>🔍</Text>
-              <TextInput
-                placeholder="Explore Map..."
-                placeholderTextColor="rgba(88,65,64,0.45)"
-                style={styles.searchInput}
-              />
-              <View style={styles.prismMini}>
-                <Text style={styles.prismMiniText}>
-                  💎 {prismBalance.toLocaleString()}
-                </Text>
+            <Pressable
+              onPress={() => startQuest(dailyQuests.featured)}
+              style={[styles.questHero, shadows.md]}>
+              <View style={styles.questHeroTop}>
+                <Text style={styles.questHeroEyebrow}>🎯 Bugünün Görevi</Text>
+                {questCompletedIds.includes(dailyQuests.featured.id) ? (
+                  <View style={styles.donePill}>
+                    <Text style={styles.donePillText}>Done ✓</Text>
+                  </View>
+                ) : (
+                  <Text style={styles.questHeroCta}>Snap →</Text>
+                )}
               </View>
-            </View>
+              <Text style={styles.questHeroTitle}>
+                {dailyQuests.featured.emoji} {dailyQuests.featured.title}
+              </Text>
+              <Text style={styles.questHeroBody} numberOfLines={2}>
+                {dailyQuests.featured.description}
+              </Text>
+              <Text style={styles.questHeroReward}>
+                Ödül: {dailyQuests.featured.rewardLabel}
+              </Text>
+            </Pressable>
           </View>
 
           <View style={styles.mapCanvas}>
@@ -365,8 +452,32 @@ export function MapScreen() {
 
             <Animated.View style={[styles.fog, fogStyle]} />
             <View style={[styles.zoneChip, shadows.sm]}>
-              <Text style={styles.zoneText}>Uncharted Zone — Your Memories</Text>
+              <Text style={styles.zoneText}>
+                Uncharted — {zonesVisitedToday.length}/5 zones today
+              </Text>
             </View>
+
+            {EXPLORE_ZONES.map(zone => {
+              const visited = zonesVisitedToday.includes(zone.id);
+              return (
+                <View
+                  key={zone.id}
+                  style={[
+                    styles.questZone,
+                    shadows.sm,
+                    {
+                      top: zone.top as `${number}%`,
+                      left: zone.left as `${number}%`,
+                      opacity: visited ? 1 : 0.75,
+                    },
+                  ]}>
+                  <Text style={styles.questZoneEmoji}>{zone.emoji}</Text>
+                  <Text style={styles.questZoneLabel} numberOfLines={1}>
+                    {zone.label}
+                  </Text>
+                </View>
+              );
+            })}
 
             {memoryPins.map((pin, index) => (
               <Pressable
@@ -403,11 +514,72 @@ export function MapScreen() {
         </>
       ) : null}
 
-      {tab === 'friends' ? (
+      {tab === 'quests' ? (
         <ScrollView
           style={styles.listScroll}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}>
+          <Text style={styles.sectionTitle}>🎯 Günlük Görevler</Text>
+          <Text style={styles.sectionHint}>
+            Her gün 5 görev: 1 ana + 4 yan. Diğer günlerin görevleri aşağıda
+            önizlenir. 30 günde ~3–4 kartı Iconic yapacak XP birikebilir —
+            Prisms ile daha hızlı gidersin.
+          </Text>
+
+          <Text style={styles.questSectionLabel}>Bugünün görevi</Text>
+          <QuestCard
+            quest={dailyQuests.featured}
+            featured
+            progress={questProgress[dailyQuests.featured.id] ?? 0}
+            done={questCompletedIds.includes(dailyQuests.featured.id)}
+            active={activeQuestId === dailyQuests.featured.id}
+            onPress={() => startQuest(dailyQuests.featured)}
+          />
+
+          <Text style={[styles.questSectionLabel, styles.sectionGap]}>
+            Yan görevler
+          </Text>
+          {dailyQuests.side.map(quest => (
+            <QuestCard
+              key={quest.id}
+              quest={quest}
+              progress={questProgress[quest.id] ?? 0}
+              done={questCompletedIds.includes(quest.id)}
+              active={activeQuestId === quest.id}
+              onPress={() => startQuest(quest)}
+            />
+          ))}
+
+          <Text style={[styles.questSectionLabel, styles.sectionGap]}>
+            Diğer günlerin görevleri
+          </Text>
+          {otherDayQuests.map(({quest, whenLabel}) => (
+            <QuestCard
+              key={`${whenLabel}-${quest.id}`}
+              quest={quest}
+              progress={0}
+              done={false}
+              active={false}
+              lockedHint={whenLabel}
+              onPress={() => previewOtherDayQuest(quest, whenLabel)}
+            />
+          ))}
+        </ScrollView>
+      ) : null}
+
+      {tab === 'friends' ? (
+        <ScrollView
+          style={styles.listScroll}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={socialRefreshing}
+              onRefresh={() => void loadSocial({pull: true})}
+              tintColor={colors.primaryContainer}
+              colors={[colors.primaryContainer]}
+            />
+          }>
           {socialError ? <Text style={styles.empty}>{socialError}</Text> : null}
           <Pressable onPress={() => void loadSocial()} style={styles.refreshBtn}>
             <Text style={styles.refreshText}>↻ Yenile</Text>
@@ -522,7 +694,15 @@ export function MapScreen() {
           style={styles.listScroll}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled">
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl
+              refreshing={socialRefreshing}
+              onRefresh={() => void loadSocial({pull: true})}
+              tintColor={colors.primaryContainer}
+              colors={[colors.primaryContainer]}
+            />
+          }>
           <Text style={styles.sectionTitle}>All explorers</Text>
           <Text style={styles.sectionHint}>
             Everyone who logged into the cloud server. Tap Add, then they Accept
@@ -600,6 +780,57 @@ export function MapScreen() {
         </ScrollView>
       ) : null}
     </SoftBackground>
+  );
+}
+
+function QuestCard({
+  quest,
+  featured,
+  progress,
+  done,
+  active,
+  lockedHint,
+  onPress,
+}: {
+  quest: QuestDef;
+  featured?: boolean;
+  progress: number;
+  done: boolean;
+  active: boolean;
+  lockedHint?: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={[
+        styles.questCard,
+        shadows.sm,
+        featured && styles.questCardFeatured,
+        active && styles.questCardActive,
+        done && styles.questCardDone,
+      ]}>
+      <View style={styles.questCardHeader}>
+        <Text style={styles.questCardEmoji}>{quest.emoji}</Text>
+        <View style={styles.questCardMeta}>
+          <Text style={styles.questCardTitle}>{quest.title}</Text>
+          <Text style={styles.questCardBody}>{quest.description}</Text>
+        </View>
+      </View>
+      <View style={styles.questCardFooter}>
+        <Text style={styles.questCardReward}>{quest.rewardLabel}</Text>
+        <Text style={styles.questCardProg}>
+          {done
+            ? 'Tamam ✓'
+            : active
+              ? `Aktif · ${Math.min(progress, quest.target)}/${quest.target}`
+              : `${Math.min(progress, quest.target)}/${quest.target}`}
+        </Text>
+      </View>
+      {lockedHint && !done ? (
+        <Text style={styles.questLocked}>{lockedHint}</Text>
+      ) : null}
+    </Pressable>
   );
 }
 
@@ -704,6 +935,143 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingHorizontal: spacing.screen,
     zIndex: 5,
+  },
+  questHero: {
+    backgroundColor: colors.surfaceLowest,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    borderWidth: 1.5,
+    borderColor: colors.primaryContainer,
+  },
+  questHeroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  questHeroEyebrow: {
+    fontSize: typography.size.xs,
+    fontWeight: typography.weight.bold,
+    color: colors.primary,
+    letterSpacing: 0.4,
+  },
+  questHeroCta: {
+    fontSize: typography.size.sm,
+    fontWeight: typography.weight.bold,
+    color: colors.primaryContainer,
+  },
+  donePill: {
+    backgroundColor: colors.secondaryContainer,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: borderRadius.full,
+  },
+  donePillText: {
+    fontSize: typography.size.xs,
+    fontWeight: typography.weight.bold,
+    color: colors.onSecondaryContainer,
+  },
+  questHeroTitle: {
+    fontSize: typography.size.lg,
+    fontWeight: typography.weight.extrabold,
+    color: colors.text,
+    marginBottom: 4,
+  },
+  questHeroBody: {
+    fontSize: typography.size.sm,
+    color: colors.textSecondary,
+    lineHeight: 20,
+  },
+  questHeroReward: {
+    marginTop: 8,
+    fontSize: typography.size.sm,
+    fontWeight: typography.weight.bold,
+    color: colors.primary,
+  },
+  questSectionLabel: {
+    fontSize: typography.size.sm,
+    fontWeight: typography.weight.bold,
+    color: colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    marginBottom: spacing.xs,
+  },
+  questCard: {
+    backgroundColor: colors.surfaceLowest,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.surfaceVariant,
+    marginBottom: spacing.sm,
+  },
+  questCardFeatured: {
+    borderColor: colors.primaryContainer,
+    backgroundColor: 'rgba(255,107,107,0.06)',
+  },
+  questCardActive: {
+    borderColor: colors.secondary,
+  },
+  questCardDone: {
+    opacity: 0.72,
+  },
+  questCardHeader: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    alignItems: 'flex-start',
+  },
+  questCardEmoji: {fontSize: 28, marginTop: 2},
+  questCardMeta: {flex: 1, minWidth: 0},
+  questCardTitle: {
+    fontSize: typography.size.md,
+    fontWeight: typography.weight.bold,
+    color: colors.text,
+  },
+  questCardBody: {
+    marginTop: 4,
+    fontSize: typography.size.sm,
+    color: colors.textSecondary,
+    lineHeight: 20,
+  },
+  questCardFooter: {
+    marginTop: spacing.sm,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  questCardReward: {
+    fontSize: typography.size.sm,
+    fontWeight: typography.weight.bold,
+    color: colors.primary,
+  },
+  questCardProg: {
+    fontSize: typography.size.xs,
+    fontWeight: typography.weight.semibold,
+    color: colors.textMuted,
+  },
+  questLocked: {
+    marginTop: 6,
+    fontSize: typography.size.xs,
+    color: colors.textMuted,
+    fontStyle: 'italic',
+  },
+  questZone: {
+    position: 'absolute',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderRadius: borderRadius.md,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: colors.secondaryContainer,
+    zIndex: 3,
+    maxWidth: 90,
+  },
+  questZoneEmoji: {fontSize: 16},
+  questZoneLabel: {
+    fontSize: 9,
+    fontWeight: typography.weight.bold,
+    color: colors.text,
+    marginTop: 2,
   },
   searchBar: {
     flexDirection: 'row',

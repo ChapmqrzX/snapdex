@@ -1,6 +1,7 @@
 import React, {useEffect} from 'react';
 import {
   Image,
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -17,7 +18,6 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import {Pressable} from 'react-native-gesture-handler';
 import {
   animation,
   borderRadius,

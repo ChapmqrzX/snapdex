@@ -151,7 +151,7 @@ export const LEVEL_RARITY: Record<number, import('../theme').Rarity> = {
   5: 'iconic',
 };
 
-/** Cost to upgrade FROM this level to the next */
+/** Cost to upgrade FROM this level to the next (Prisms — paid path) */
 export const UPGRADE_COST_BY_LEVEL: Record<number, number> = {
   1: 1000,
   2: 2500,
@@ -159,8 +159,26 @@ export const UPGRADE_COST_BY_LEVEL: Record<number, number> = {
   4: 15000,
 };
 
+/**
+ * XP upgrade costs — free path via daily quests.
+ * ~80 XP/day if all 4 daily quests done → 2400 XP in 30 days
+ * = enough to take 3 cards Common → Iconic (800 XP each).
+ * Prisms stay the fast/paid path.
+ */
+export const UPGRADE_XP_COST_BY_LEVEL: Record<number, number> = {
+  1: 80, // → Rare
+  2: 160, // → Epic
+  3: 240, // → Legendary
+  4: 320, // → Iconic
+  // full path = 800 XP per card
+};
+
 export function getUpgradeCost(fromLevel: number): number | null {
   return UPGRADE_COST_BY_LEVEL[fromLevel] ?? null;
+}
+
+export function getUpgradeXpCost(fromLevel: number): number | null {
+  return UPGRADE_XP_COST_BY_LEVEL[fromLevel] ?? null;
 }
 
 /** Total prisms spent upgrading a card from level 1 up to its current level */

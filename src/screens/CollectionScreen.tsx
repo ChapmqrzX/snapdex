@@ -2,6 +2,7 @@ import React, {useMemo, useState} from 'react';
 import {
   Alert,
   Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,7 +15,6 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import {Pressable} from 'react-native-gesture-handler';
 import {useNavigation} from '@react-navigation/native';
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import {Button, Header, MemoryCard, SoftBackground} from '../components';

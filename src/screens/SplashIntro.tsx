@@ -78,6 +78,14 @@ export function SplashIntro({onFinish}: Props) {
 
   useEffect(() => {
     const ease = Easing.out(Easing.cubic);
+    let finished = false;
+    const done = () => {
+      if (finished) {
+        return;
+      }
+      finished = true;
+      onFinish();
+    };
 
     pinOpacity.value = withTiming(1, {duration: 220, easing: ease});
     pinScale.value = withTiming(1, {duration: 480, easing: ease});
@@ -99,12 +107,16 @@ export function SplashIntro({onFinish}: Props) {
 
     screenOpacity.value = withDelay(
       1650,
-      withTiming(0, {duration: 380, easing: Easing.inOut(Easing.quad)}, finished => {
-        if (finished) {
-          runOnJS(onFinish)();
+      withTiming(0, {duration: 380, easing: Easing.inOut(Easing.quad)}, animDone => {
+        if (animDone) {
+          runOnJS(done)();
         }
       }),
     );
+
+    // Android / Reanimated: animation callback can fail — always dismiss splash
+    const failSafe = setTimeout(done, 2800);
+    return () => clearTimeout(failSafe);
   }, [
     burst,
     brandOpacity,

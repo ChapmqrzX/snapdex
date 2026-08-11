@@ -1,11 +1,10 @@
 import React from 'react';
-import {StyleSheet, Text, View, ViewStyle, StyleProp} from 'react-native';
+import {StyleSheet, Text, View, ViewStyle, StyleProp, Pressable} from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import {Pressable} from 'react-native-gesture-handler';
 import {
   animation,
   borderRadius,

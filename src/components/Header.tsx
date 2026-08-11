@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Image,
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -8,7 +9,6 @@ import {
   StyleProp,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {Pressable} from 'react-native-gesture-handler';
 import {useNavigation} from '@react-navigation/native';
 import {useAppStore} from '../store/useAppStore';
 import {borderRadius, colors, shadows, spacing, typography} from '../theme';
@@ -18,8 +18,10 @@ interface HeaderProps {
   title?: string;
   subtitle?: string;
   showPrisms?: boolean;
+  showXp?: boolean;
   showProfile?: boolean;
   prismBalance?: number;
+  xpBalance?: number;
   left?: React.ReactNode;
   right?: React.ReactNode;
   onSkip?: () => void;
@@ -32,8 +34,10 @@ export function Header({
   title,
   subtitle,
   showPrisms,
+  showXp,
   showProfile,
   prismBalance = 0,
+  xpBalance = 0,
   left,
   right,
   onSkip,
@@ -100,6 +104,12 @@ export function Header({
           )}
         </View>
         <View style={[styles.side, styles.sideRight]}>
+          {showXp ? (
+            <View style={styles.xpBadge}>
+              <Text style={styles.xpGem}>⭐</Text>
+              <Text style={styles.xpAmount}>{xpBalance.toLocaleString()}</Text>
+            </View>
+          ) : null}
           {showPrisms ? (
             <PrismBadge
               amount={prismBalance}
@@ -158,6 +168,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     flexShrink: 0,
+  },
+  xpBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: borderRadius.full,
+    backgroundColor: 'rgba(251, 227, 106, 0.35)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
+    gap: spacing.xs,
+  },
+  xpGem: {fontSize: 13},
+  xpAmount: {
+    color: colors.onTertiaryFixed,
+    fontSize: typography.size.sm,
+    fontWeight: typography.weight.bold,
   },
   center: {
     alignItems: 'center',

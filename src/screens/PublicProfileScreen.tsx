@@ -2,13 +2,13 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {
   Alert,
   Image,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from 'react-native';
-import {Pressable} from 'react-native-gesture-handler';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {Button, Header, MemoryCard, SoftBackground} from '../components';
 import {scoreForCard} from '../data/mockData';

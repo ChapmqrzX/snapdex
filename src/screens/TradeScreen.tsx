@@ -3,13 +3,13 @@ import {
   Alert,
   Image,
   Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from 'react-native';
-import {Pressable} from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   useAnimatedStyle,

@@ -21,6 +21,8 @@ export type ApiPublicProfile = {
   memoryCount: number;
   prismBalance?: number;
   podiumCards: (CatCard | null)[];
+  lastSeenAt?: string | null;
+  online?: boolean;
 };
 
 export type ApiTradeOffer = {
@@ -52,13 +54,16 @@ export type ApiTrade = ApiTradeSession;
 type ApiOk<T> = T & {ok: true; message?: string};
 type ApiErr = {ok: false; message: string};
 
+/** Render free tier can sleep — allow cold-start wake */
+const REQUEST_TIMEOUT_MS = 45000;
+
 async function request<T>(
   path: string,
-  options: RequestInit & {token?: string | null} = {},
+  options: RequestInit & {token?: string | null; timeoutMs?: number} = {},
 ): Promise<T> {
-  const {token, headers, ...rest} = options;
+  const {token, headers, timeoutMs = REQUEST_TIMEOUT_MS, ...rest} = options;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(`${API_BASE_URL}${path}`, {
       ...rest,
@@ -81,11 +86,13 @@ async function request<T>(
     return data as T;
   } catch (e) {
     if (e instanceof Error && e.name === 'AbortError') {
-      throw new Error(`Server timeout — check ${API_BASE_URL}`);
+      throw new Error(
+        'Sunucu uyanıyor veya yavaş yanıt verdi. Biraz bekleyip tekrar dene.',
+      );
     }
     if (e instanceof TypeError) {
       throw new Error(
-        `Could not reach API at ${API_BASE_URL}. Same Wi‑Fi as the PC?`,
+        'Sunucuya ulaşılamadı. İnterneti kontrol et; Render uyku modundan uyanıyor olabilir.',
       );
     }
     throw e;
@@ -94,22 +101,48 @@ async function request<T>(
   }
 }
 
-export async function apiHealth(): Promise<boolean> {
+/** Ping /health to wake Render before auth (may take ~30–60s when cold) */
+export async function apiWake(): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
   try {
-    const res = await fetch(`${API_BASE_URL}/health`, {method: 'GET'});
+    const res = await fetch(`${API_BASE_URL}/health`, {
+      method: 'GET',
+      signal: controller.signal,
+    });
     return res.ok;
   } catch {
     return false;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-export function apiLogin(username: string, displayName?: string) {
-  return request<
-    ApiOk<{created: boolean; token: string; user: ApiUser}>
-  >('/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({username, displayName}),
-  });
+export async function apiHealth(): Promise<boolean> {
+  return apiWake();
+}
+
+export async function apiLogin(username: string, displayName?: string) {
+  await apiWake();
+  try {
+    return await request<ApiOk<{created: boolean; token: string; user: ApiUser}>>(
+      '/auth/login',
+      {
+        method: 'POST',
+        body: JSON.stringify({username, displayName}),
+      },
+    );
+  } catch {
+    // One retry after another wake — common after free-tier sleep
+    await apiWake();
+    return request<ApiOk<{created: boolean; token: string; user: ApiUser}>>(
+      '/auth/login',
+      {
+        method: 'POST',
+        body: JSON.stringify({username, displayName}),
+      },
+    );
+  }
 }
 
 export function apiGetMe(token: string) {

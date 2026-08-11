@@ -12,6 +12,9 @@ const MEDIA_DIR = path.join(__dirname, 'data', 'media');
 
 fs.mkdirSync(MEDIA_DIR, {recursive: true});
 
+/** Single in-memory DB — loading from disk per request caused lost friendships */
+const db = load();
+
 const app = express();
 app.use(cors());
 app.use(express.json({limit: '25mb'}));
@@ -22,7 +25,18 @@ function nowIso() {
 }
 
 function getDb() {
-  return load();
+  return db;
+}
+
+function persist() {
+  save(db);
+}
+
+function touchPresence(user) {
+  if (!user) {
+    return;
+  }
+  user.lastSeenAt = nowIso();
 }
 
 function auth(req, res, next) {
@@ -33,13 +47,14 @@ function auth(req, res, next) {
   }
   try {
     const payload = jwt.verify(token, JWT_SECRET);
-    const db = getDb();
-    const user = db.users[payload.sub];
+    const store = getDb();
+    const user = store.users[payload.sub];
     if (!user) {
       return res.status(401).json({ok: false, message: 'User not found'});
     }
+    touchPresence(user);
     req.user = user;
-    req.db = db;
+    req.db = store;
     next();
   } catch {
     return res.status(401).json({ok: false, message: 'Invalid token'});
@@ -130,7 +145,8 @@ app.post('/auth/login', (req, res) => {
     user.updatedAt = nowIso();
   }
 
-  save(db);
+  touchPresence(user);
+  persist();
   const token = jwt.sign(
     {sub: user.id, username: user.username},
     JWT_SECRET,
@@ -174,7 +190,7 @@ app.put('/me/sync', auth, (req, res) => {
   }
   user.updatedAt = nowIso();
   req.db.users[user.id] = user;
-  save(req.db);
+  persist();
   res.json({ok: true, user: userPayload(user)});
 });
 
@@ -264,7 +280,7 @@ app.post('/friends/request', auth, (req, res) => {
   }
   if (existing?.status === 'pending' && existing.requestedBy !== req.user.id) {
     existing.status = 'accepted';
-    save(req.db);
+    persist();
     return res.json({
       ok: true,
       message: 'Friend request accepted',
@@ -279,7 +295,7 @@ app.post('/friends/request', auth, (req, res) => {
     requestedBy: req.user.id,
     createdAt: nowIso(),
   };
-  save(req.db);
+  persist();
   res.json({ok: true, message: 'Friend request sent', status: 'outgoing'});
 });
 
@@ -294,7 +310,7 @@ app.post('/friends/accept', auth, (req, res) => {
     return res.status(400).json({ok: false, message: 'No incoming request'});
   }
   row.status = 'accepted';
-  save(req.db);
+  persist();
   res.json({ok: true, message: 'Friend request accepted'});
 });
 
@@ -304,7 +320,7 @@ app.post('/friends/reject', auth, (req, res) => {
     return res.status(404).json({ok: false, message: 'User not found'});
   }
   delete req.db.friendships[pairKey(req.user.id, other.id)];
-  save(req.db);
+  persist();
   res.json({ok: true, message: 'Request declined'});
 });
 
@@ -314,7 +330,7 @@ app.post('/friends/remove', auth, (req, res) => {
     return res.status(404).json({ok: false, message: 'User not found'});
   }
   delete req.db.friendships[pairKey(req.user.id, other.id)];
-  save(req.db);
+  persist();
   res.json({ok: true, message: 'Removed from friends'});
 });
 
@@ -574,7 +590,7 @@ app.post('/trades/invite', auth, (req, res) => {
     createdAt: ts,
     updatedAt: ts,
   };
-  save(req.db);
+  persist();
   res.json({
     ok: true,
     message: 'Trade invite sent',
@@ -595,7 +611,7 @@ app.post('/trades/:id/invite/accept', auth, (req, res) => {
   }
   trade.status = 'negotiating';
   trade.updatedAt = nowIso();
-  save(req.db);
+  persist();
   res.json({
     ok: true,
     message: 'Trade started — put your cards on the table',
@@ -613,7 +629,7 @@ app.post('/trades/:id/invite/reject', auth, (req, res) => {
   }
   trade.status = trade.toUserId === req.user.id ? 'rejected' : 'cancelled';
   trade.updatedAt = nowIso();
-  save(req.db);
+  persist();
   res.json({
     ok: true,
     message: trade.status === 'rejected' ? 'Invite declined' : 'Invite cancelled',
@@ -657,7 +673,7 @@ app.put('/trades/:id/offer', auth, (req, res) => {
     trade.fromAskMore = false;
   }
   trade.updatedAt = nowIso();
-  save(req.db);
+  persist();
   res.json({
     ok: true,
     message: 'Offer updated',
@@ -683,7 +699,7 @@ app.post('/trades/:id/ask-more', auth, (req, res) => {
     trade.fromOffer.ready = false;
   }
   trade.updatedAt = nowIso();
-  save(req.db);
+  persist();
   res.json({
     ok: true,
     message: 'Asked friend for a better offer',
@@ -710,10 +726,10 @@ app.post('/trades/:id/ready', auth, (req, res) => {
     const result = executeNegotiatedTrade(req.db, trade);
     if (!result.ok) {
       myOffer.ready = false;
-      save(req.db);
+      persist();
       return res.status(400).json({ok: false, message: result.message});
     }
-    save(req.db);
+    persist();
     const me = req.db.users[req.user.id];
     return res.json({
       ok: true,
@@ -724,7 +740,7 @@ app.post('/trades/:id/ready', auth, (req, res) => {
     });
   }
 
-  save(req.db);
+  persist();
   res.json({
     ok: true,
     message: 'Ready — waiting for friend to confirm',
@@ -748,7 +764,7 @@ app.post('/trades/:id/unready', auth, (req, res) => {
     trade.toOffer.ready = false;
   }
   trade.updatedAt = nowIso();
-  save(req.db);
+  persist();
   res.json({
     ok: true,
     message: 'Confirmation cancelled',
@@ -766,7 +782,7 @@ app.post('/trades/:id/cancel', auth, (req, res) => {
   }
   trade.status = 'cancelled';
   trade.updatedAt = nowIso();
-  save(req.db);
+  persist();
   res.json({ok: true, message: 'Trade cancelled'});
 });
 

@@ -4,6 +4,7 @@ import {
   ImageBackground,
   Linking,
   Modal,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -19,10 +20,11 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import {Gesture, GestureDetector, Pressable} from 'react-native-gesture-handler';
+import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Button, Header} from '../components';
 import {CAMERA_PREVIEW_IMAGE, MAX_CARD_LEVEL, rarityForLevel, rollScoreForRarity} from '../data/mockData';
+import {dayKey, isPlaceQuestKind, questsForDay, zoneById} from '../data/quests';
 import {useAppStore} from '../store/useAppStore';
 import {borderRadius, colors, shadows, spacing, typography} from '../theme';
 import type {CatCard} from '../types';
@@ -45,6 +47,8 @@ export function CameraScreen() {
   const prismBalance = useAppStore(s => s.prismBalance);
   const addCard = useAppStore(s => s.addCard);
   const selectCard = useAppStore(s => s.selectCard);
+  const ensureDailyQuests = useAppStore(s => s.ensureDailyQuests);
+  const applyCaptureToQuests = useAppStore(s => s.applyCaptureToQuests);
 
   const flash = useSharedValue(0);
   const ripple = useSharedValue(0);
@@ -172,8 +176,71 @@ export function CameraScreen() {
     setNamingOpen(false);
     setNamingUri(undefined);
     setDraftName('');
-    Alert.alert('Memory captured!', `${card.name} is now in Uncharted.`);
-  }, [addCard, draftName, namingUri, selectCard]);
+
+    ensureDailyQuests();
+    const active = useAppStore.getState().activeQuestId;
+    const daily = questsForDay(dayKey());
+    const activeDef = daily.all.find(q => q.id === active) ?? null;
+
+    const finishQuestEval = (tag: 'historic' | 'park' | 'water' | null) => {
+      const questResult = applyCaptureToQuests({tag, cardId: card.id});
+      const zoneLabel = zoneById(questResult.zoneId)?.label ?? 'Uncharted';
+      if (questResult.completed.length > 0) {
+        Alert.alert('Görev!', questResult.message);
+      } else if (questResult.missed) {
+        Alert.alert(
+          'Memory captured',
+          `${card.name} Uncharted’a eklendi.\n📍 ${zoneLabel}\n\n${questResult.missed}`,
+        );
+      } else {
+        Alert.alert(
+          'Memory captured!',
+          `${card.name} is now in Uncharted.\n📍 ${zoneLabel}`,
+        );
+      }
+    };
+
+    // Place quests: user must confirm — wrong/no confirm = no XP/prisms for that quest
+    if (activeDef && isPlaceQuestKind(activeDef.kind)) {
+      const placeLabel =
+        activeDef.kind === 'historic'
+          ? 'tarihi bir yapı'
+          : activeDef.kind === 'park'
+            ? 'bir park / yeşil alan'
+            : 'su kenarı';
+      Alert.alert(
+        `${activeDef.emoji} Görev kontrolü`,
+        `Bu fotoğraf gerçekten ${placeLabel} mı?\n\n“Hayır” dersen bu görev için ödül yok.`,
+        [
+          {
+            text: 'Hayır',
+            style: 'cancel',
+            onPress: () => finishQuestEval(null),
+          },
+          {
+            text: 'Evet ✓',
+            onPress: () => {
+              if (isPlaceQuestKind(activeDef.kind)) {
+                finishQuestEval(activeDef.kind);
+              } else {
+                finishQuestEval(null);
+              }
+            },
+          },
+        ],
+      );
+      return;
+    }
+
+    finishQuestEval(null);
+  }, [
+    addCard,
+    applyCaptureToQuests,
+    draftName,
+    ensureDailyQuests,
+    namingUri,
+    selectCard,
+  ]);
 
   const playCaptureFx = useCallback(
     (imageUri?: string) => {

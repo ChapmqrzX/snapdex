@@ -42,6 +42,9 @@ function publicProfile(user) {
     }
     return (user.cards || []).find(c => c.id === id) || null;
   });
+  const lastSeenAt = user.lastSeenAt || user.updatedAt || null;
+  const online =
+    !!lastSeenAt && Date.now() - new Date(lastSeenAt).getTime() < 5 * 60 * 1000;
   return {
     key: user.username,
     id: user.id,
@@ -50,6 +53,8 @@ function publicProfile(user) {
     memoryCount: (user.cards || []).length,
     prismBalance: user.prismBalance || 0,
     podiumCards,
+    lastSeenAt,
+    online,
   };
 }
 

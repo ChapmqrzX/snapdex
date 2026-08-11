@@ -3,8 +3,6 @@ import {Dimensions, StyleSheet, Text, View} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import Animated, {
   Easing,
-  FadeInRight,
-  FadeOutLeft,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -39,48 +37,42 @@ export function MechanicScreen({navigation}: Props) {
   }));
 
   return (
-    <Animated.View
-      entering={FadeInRight.duration(380)}
-      exiting={FadeOutLeft.duration(280)}
-      style={styles.flex}>
-      <SoftBackground>
-        <Header left={<Text style={styles.mapIcon}>🗺️</Text>} />
-        <View style={styles.content}>
-          <Text style={styles.title}>Turn Snapshots into Rare Cards!</Text>
-          <Text style={styles.body}>
-            Capture the world around you and watch it transform into unique,
-            digital collectibles.
-          </Text>
+    <SoftBackground>
+      <Header left={<Text style={styles.mapIcon}>🗺️</Text>} />
+      <View style={styles.content}>
+        <Text style={styles.title}>Turn Snapshots into Rare Cards!</Text>
+        <Text style={styles.body}>
+          Capture the world around you and watch it transform into unique,
+          digital collectibles.
+        </Text>
 
-          <View style={[styles.cardFrame, shadows.md]}>
-            <Animated.View style={[styles.card, cardStyle]}>
-              <LinearGradient
-                colors={[colors.primaryContainer, colors.secondaryContainer]}
-                start={{x: 0, y: 0}}
-                end={{x: 1, y: 1}}
-                style={styles.cardFace}>
-                <Text style={styles.cardEmoji}>🃏</Text>
-                <Text style={styles.cardLabel}>RARE DROP</Text>
-              </LinearGradient>
-            </Animated.View>
-          </View>
+        <View style={[styles.cardFrame, shadows.md]}>
+          <Animated.View style={[styles.card, cardStyle]}>
+            <LinearGradient
+              colors={[colors.primaryContainer, colors.secondaryContainer]}
+              start={{x: 0, y: 0}}
+              end={{x: 1, y: 1}}
+              style={styles.cardFace}>
+              <Text style={styles.cardEmoji}>🃏</Text>
+              <Text style={styles.cardLabel}>RARE DROP</Text>
+            </LinearGradient>
+          </Animated.View>
         </View>
+      </View>
 
-        <View style={styles.footer}>
-          <ProgressDots activeIndex={1} />
-          <Button
-            title="Continue  →"
-            onPress={() => navigation.navigate('Rarity')}
-            style={styles.cta}
-          />
-        </View>
-      </SoftBackground>
-    </Animated.View>
+      <View style={styles.footer}>
+        <ProgressDots activeIndex={1} />
+        <Button
+          title="Continue  →"
+          onPress={() => navigation.navigate('Rarity')}
+          style={styles.cta}
+        />
+      </View>
+    </SoftBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: {flex: 1},
   mapIcon: {fontSize: 28},
   content: {
     flex: 1,
@@ -141,6 +133,8 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
     gap: spacing.md,
     alignItems: 'center',
+    zIndex: 10,
+    elevation: 10,
   },
   cta: {maxWidth: 280, alignSelf: 'center'},
 });
