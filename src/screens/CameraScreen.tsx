@@ -1,6 +1,5 @@
 import React, {useCallback, useRef, useState} from 'react';
 import {
-  ActivityIndicator,
   Alert,
   ImageBackground,
   Linking,
@@ -24,7 +23,6 @@ import {Gesture, GestureDetector, Pressable} from 'react-native-gesture-handler'
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Button, Header} from '../components';
 import {CAMERA_PREVIEW_IMAGE, MAX_CARD_LEVEL, rarityForLevel, rollScoreForRarity} from '../data/mockData';
-import {StylizeApiError} from '../api/stylize';
 import {useAppStore} from '../store/useAppStore';
 import {borderRadius, colors, shadows, spacing, typography} from '../theme';
 import type {CatCard} from '../types';
@@ -57,7 +55,6 @@ export function CameraScreen() {
   const [namingUri, setNamingUri] = useState<string | undefined>();
   const [namingOpen, setNamingOpen] = useState(false);
   const [draftName, setDraftName] = useState('');
-  const [stylizing, setStylizing] = useState(false);
 
   const zoomRef = useRef(0);
   const pinchBaseRef = useRef(0);
@@ -132,77 +129,34 @@ export function CameraScreen() {
       Alert.alert('Name required', 'Give this memory a name.');
       return;
     }
-    if (stylizing) {
-      return;
-    }
-
     const emoji =
       MEMORY_EMOJIS[Math.floor(Math.random() * MEMORY_EMOJIS.length)];
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-
-    let originalUri = namingUri;
-    let originalDataUri: string | undefined;
-    let stylizedUri: string | undefined;
-    let stylizedDataUri: string | undefined;
+    let imageUri = namingUri;
     let localImageUri = namingUri;
-
+    let imageDataUri: string | undefined;
     try {
       if (namingUri) {
         const {encodeMemoryPhoto} = await import('../api/media');
-        const encoded = await encodeMemoryPhoto(namingUri, `${id}-orig`);
+        const encoded = await encodeMemoryPhoto(namingUri, id);
         if (encoded) {
-          originalUri = encoded.fileUri;
+          imageUri = encoded.dataUri;
           localImageUri = encoded.fileUri;
-          originalDataUri = encoded.dataUri;
+          imageDataUri = encoded.dataUri;
         }
       }
     } catch {
       // keep camera uri
     }
-
-    // Style transfer — do not silently fall back to inventing a rare card
-    if (originalDataUri || namingUri) {
-      setStylizing(true);
-      try {
-        const {persistStylizedDataUri, stylizeMemoryPhoto} = await import(
-          '../api/stylizeLocal'
-        );
-        const source = originalDataUri || namingUri!;
-        const styled = await stylizeMemoryPhoto(source, 'anime');
-        stylizedDataUri = styled.dataUri;
-        stylizedUri = await persistStylizedDataUri(styled.dataUri, id, 'anime');
-      } catch (err) {
-        setStylizing(false);
-        const message =
-          err instanceof StylizeApiError
-            ? err.message
-            : err instanceof Error
-              ? err.message
-              : 'Stylize failed';
-        Alert.alert(
-          'Kart oluşturulamadı',
-          `${message}\n\nOrijinal fotoğraf saklandı — tekrar deneyebilirsin.`,
-          [
-            {text: 'İptal', style: 'cancel'},
-            {text: 'Tekrar dene', onPress: () => void saveNamedMemory()},
-          ],
-        );
-        return;
-      } finally {
-        setStylizing(false);
-      }
-    }
-
     const card: CatCard = {
       id,
       name: trimmed,
       rarity: rarityForLevel(1),
       score: rollScoreForRarity('common'),
       emoji,
-      imageUri: stylizedUri || stylizedDataUri || originalUri,
-      localImageUri: stylizedUri || localImageUri,
-      imageDataUri: stylizedDataUri || originalDataUri,
-      originalImageUri: originalUri || originalDataUri,
+      imageUri,
+      localImageUri,
+      imageDataUri,
       level: 1,
       maxLevel: MAX_CARD_LEVEL,
       stats: {
@@ -218,8 +172,8 @@ export function CameraScreen() {
     setNamingOpen(false);
     setNamingUri(undefined);
     setDraftName('');
-    Alert.alert('Kart hazır!', `${card.name} anime tarzında Uncharted'a eklendi.`);
-  }, [addCard, draftName, namingUri, selectCard, stylizing]);
+    Alert.alert('Memory captured!', `${card.name} is now in Uncharted.`);
+  }, [addCard, draftName, namingUri, selectCard]);
 
   const playCaptureFx = useCallback(
     (imageUri?: string) => {
@@ -416,16 +370,9 @@ export function CameraScreen() {
               returnKeyType="done"
               onSubmitEditing={saveNamedMemory}
             />
-            <Button
-              title={stylizing ? 'Kartın hazırlanıyor...' : 'Kartı Oluştur'}
-              onPress={() => void saveNamedMemory()}
-              disabled={stylizing}
-            />
+            <Button title="Save memory" onPress={saveNamedMemory} />
             <Pressable
               onPress={() => {
-                if (stylizing) {
-                  return;
-                }
                 setNamingOpen(false);
                 setNamingUri(undefined);
                 setDraftName('');
@@ -433,14 +380,6 @@ export function CameraScreen() {
               style={styles.nameCancel}>
               <Text style={styles.nameCancelText}>Cancel</Text>
             </Pressable>
-            {stylizing ? (
-              <View style={styles.stylizeBusy}>
-                <ActivityIndicator color={colors.primaryContainer} />
-                <Text style={styles.stylizeBusyText}>
-                  Fotoğraf anime / çizgi roman tarzına çevriliyor…
-                </Text>
-              </View>
-            ) : null}
           </View>
         </View>
       </Modal>
@@ -614,17 +553,6 @@ const styles = StyleSheet.create({
   nameCancelText: {
     color: colors.textSecondary,
     fontWeight: typography.weight.semibold,
-  },
-  stylizeBusy: {
-    marginTop: spacing.sm,
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-  },
-  stylizeBusyText: {
-    textAlign: 'center',
-    color: colors.textSecondary,
-    fontSize: typography.size.sm,
   },
 });
 

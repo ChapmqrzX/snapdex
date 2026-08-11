@@ -87,14 +87,12 @@ export function UpgradeScreen() {
             rarity={selected.rarity}
             imageUri={displayImageCandidates(selected)[0] ?? ''}
             imageUris={displayImageCandidates(selected).slice(1)}
-            originalImageUri={selected.originalImageUri}
             fallbackEmoji={selected.emoji}
             title={selected.name}
             location={location}
             score={score}
             width={cardW}
             showStats={false}
-            enableFlip
           />
         </View>
 

@@ -16,8 +16,6 @@ export interface CatCard {
   remoteImageUri?: string;
   /** Compressed data-URI backup — always displayable */
   imageDataUri?: string;
-  /** Untouched camera photo — for "orijinali gör" */
-  originalImageUri?: string;
   emoji: string;
   level: number;
   maxLevel: number;

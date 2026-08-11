@@ -770,37 +770,6 @@ app.post('/trades/:id/cancel', auth, (req, res) => {
   res.json({ok: true, message: 'Trade cancelled'});
 });
 
-/**
- * POST /api/stylize
- * body: { imageBase64: string, style?: 'anime'|'comic' }
- * returns: { ok: true, imageBase64: string, provider: string }
- */
-app.post('/api/stylize', async (req, res) => {
-  try {
-    const {imageBase64, style} = req.body || {};
-    if (!imageBase64 || typeof imageBase64 !== 'string') {
-      return res.status(400).json({ok: false, message: 'imageBase64 is required'});
-    }
-    const {createStylizationProvider} = require('./stylization');
-    const provider = createStylizationProvider();
-    const stylized = await provider.stylize(imageBase64, style || 'anime');
-    return res.json({
-      ok: true,
-      imageBase64: stylized,
-      provider: provider.name,
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Stylization failed';
-    console.error('[stylize]', message);
-    const status = /token|api key|unauthorized|401/i.test(message)
-      ? 401
-      : /rate|limit|429/i.test(message)
-        ? 429
-        : 502;
-    return res.status(status).json({ok: false, message});
-  }
-});
-
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`SnapDex API listening on http://0.0.0.0:${PORT}`);
 });

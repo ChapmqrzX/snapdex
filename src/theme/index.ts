@@ -212,7 +212,4 @@ export const theme = {
 export type Theme = typeof theme;
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'iconic';
 
-export {CARD_RARITY, getCardRarity} from './cardRarity';
-export type {CardRarityVisual} from './cardRarity';
-
 export default theme;

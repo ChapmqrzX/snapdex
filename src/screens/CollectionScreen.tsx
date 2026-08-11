@@ -240,7 +240,6 @@ export function CollectionScreen() {
                   rarity={item.rarity}
                   imageUri={displayImageCandidates(item)[0] ?? ''}
                   imageUris={displayImageCandidates(item).slice(1)}
-                  originalImageUri={item.originalImageUri}
                   fallbackEmoji={item.emoji}
                   title={item.name}
                   location={memoryLocation(item)}
@@ -258,7 +257,8 @@ export function CollectionScreen() {
                     selectCard(item.id);
                     setViewer(item);
                   }}
-                />              </View>
+                />
+              </View>
             ))}
           </View>
         )}
@@ -286,15 +286,12 @@ export function CollectionScreen() {
                     rarity={viewer.rarity}
                     imageUri={displayImageCandidates(viewer)[0] ?? ''}
                     imageUris={displayImageCandidates(viewer).slice(1)}
-                    originalImageUri={viewer.originalImageUri}
                     fallbackEmoji={viewer.emoji}
                     title={viewer.name}
                     location={memoryLocation(viewer)}
                     score={scoreForCard(viewer)}
-                    date={memoryDate(viewer.capturedAt)}
                     width={Math.min(width - 64, 280)}
                     showStats={false}
-                    enableFlip
                   />
                 </View>
               ) : null}
