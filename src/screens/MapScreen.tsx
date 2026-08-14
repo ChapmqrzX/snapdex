@@ -5,6 +5,7 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -21,6 +22,7 @@ import Animated, {
 import {useNavigation} from '@react-navigation/native';
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import * as Clipboard from 'expo-clipboard';
 import {Header, SoftBackground} from '../components';
 import {useAppStore, type FriendshipStatus, type PublicProfile} from '../store/useAppStore';
 import {
@@ -37,6 +39,10 @@ import {
 } from '../api/online';
 import type {ApiTradeSession} from '../api/client';
 import {displayImageUri} from '../api/media';
+import {
+  formatInviteCodeDisplay,
+  normalizeInviteCode,
+} from '../utils/inviteCode';
 import {animation, borderRadius, colors, shadows, spacing, typography} from '../theme';
 import type {MainTabParamList, RootStackParamList} from '../navigation/types';
 
@@ -152,6 +158,7 @@ export function MapScreen() {
   const zonesVisitedToday = useAppStore(s => s.zonesVisitedToday);
   const xpBalance = useAppStore(s => s.xpBalance);
   const authToken = useAppStore(s => s.authToken);
+  const activeAccountKey = useAppStore(s => s.activeAccountKey);
   const sendFriendRequest = useAppStore(s => s.sendFriendRequest);
   const acceptFriendRequest = useAppStore(s => s.acceptFriendRequest);
   const rejectFriendRequest = useAppStore(s => s.rejectFriendRequest);
@@ -171,6 +178,7 @@ export function MapScreen() {
   const [trades, setTrades] = useState<ApiTradeSession[]>([]);
   const [socialError, setSocialError] = useState<string | null>(null);
   const [socialRefreshing, setSocialRefreshing] = useState(false);
+  const [inviteInput, setInviteInput] = useState('');
   const socialLoadSeq = useRef(0);
   const fog = useSharedValue(0.7);
 
@@ -344,6 +352,47 @@ export function MapScreen() {
     void loadSocial();
   };
 
+  const myInviteCode = formatInviteCodeDisplay(activeAccountKey || '');
+
+  const copyInviteCode = async () => {
+    if (!myInviteCode) {
+      return;
+    }
+    await Clipboard.setStringAsync(myInviteCode);
+    Alert.alert('SnapDex', `Kod kopyalandı: ${myInviteCode}`);
+  };
+
+  const shareInviteCode = async () => {
+    if (!myInviteCode) {
+      return;
+    }
+    try {
+      await Share.share({
+        message: `SnapDex’te arkadaş olalım! Kodum: ${myInviteCode}\nUygulamada Friends → kod ile ekle.`,
+      });
+    } catch {
+      // dismissed
+    }
+  };
+
+  const addByInviteCode = async () => {
+    const code = normalizeInviteCode(inviteInput);
+    if (code.length < 2) {
+      Alert.alert('SnapDex', 'Geçerli bir arkadaş kodu gir.');
+      return;
+    }
+    if (code === normalizeInviteCode(activeAccountKey || '')) {
+      Alert.alert('SnapDex', 'Kendi kodunu ekleyemezsin.');
+      return;
+    }
+    const result = await sendFriendRequest(code);
+    Alert.alert('SnapDex', result.message);
+    if (result.ok) {
+      setInviteInput('');
+    }
+    void loadSocial();
+  };
+
   const onAccept = async (key: string) => {
     const result = await acceptFriendRequest(key);
     Alert.alert('SnapDex', result.message);
@@ -453,7 +502,7 @@ export function MapScreen() {
             <Animated.View style={[styles.fog, fogStyle]} />
             <View style={[styles.zoneChip, shadows.sm]}>
               <Text style={styles.zoneText}>
-                Uncharted — {zonesVisitedToday.length}/5 zones today
+                Uncharted — {zonesVisitedToday.length}/5 GPS zones today
               </Text>
             </View>
 
@@ -585,7 +634,36 @@ export function MapScreen() {
             <Text style={styles.refreshText}>↻ Yenile</Text>
           </Pressable>
 
-          <Text style={styles.sectionTitle}>Trades</Text>
+          <Text style={styles.sectionTitle}>Arkadaş kodu</Text>
+          <View style={[styles.inviteBox, shadows.sm]}>
+            <Text style={styles.inviteLabel}>Senin kodun</Text>
+            <Text style={styles.inviteCode}>{myInviteCode || '—'}</Text>
+            <View style={styles.inviteActions}>
+              <Pressable onPress={() => void copyInviteCode()} style={styles.acceptBtn}>
+                <Text style={styles.acceptText}>Kopyala</Text>
+              </Pressable>
+              <Pressable onPress={() => void shareInviteCode()} style={styles.addBtn}>
+                <Text style={styles.addText}>Paylaş</Text>
+              </Pressable>
+            </View>
+            <Text style={[styles.inviteLabel, styles.sectionGap]}>
+              Kod ile ekle
+            </Text>
+            <TextInput
+              value={inviteInput}
+              onChangeText={setInviteInput}
+              placeholder="ARKADAS_KODU"
+              placeholderTextColor="rgba(88,65,64,0.45)"
+              autoCapitalize="characters"
+              autoCorrect={false}
+              style={styles.inviteInput}
+            />
+            <Pressable onPress={() => void addByInviteCode()} style={styles.acceptBtn}>
+              <Text style={styles.acceptText}>İstek gönder</Text>
+            </Pressable>
+          </View>
+
+          <Text style={[styles.sectionTitle, styles.sectionGap]}>Trades</Text>
           {trades.length === 0 ? (
             <Text style={styles.empty}>No active trades.</Text>
           ) : (
@@ -1257,6 +1335,41 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontWeight: typography.weight.semibold,
     fontSize: typography.size.sm,
+  },
+  inviteBox: {
+    backgroundColor: colors.surfaceLowest,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: colors.surfaceVariant,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    gap: spacing.sm,
+  },
+  inviteLabel: {
+    fontSize: typography.size.sm,
+    color: colors.textMuted,
+    fontWeight: typography.weight.semibold,
+  },
+  inviteCode: {
+    fontSize: typography.size.xl,
+    fontWeight: typography.weight.extrabold,
+    color: colors.primary,
+    letterSpacing: 1,
+  },
+  inviteActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    flexWrap: 'wrap',
+  },
+  inviteInput: {
+    borderWidth: 1,
+    borderColor: colors.surfaceVariant,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    fontSize: typography.size.md,
+    color: colors.text,
+    backgroundColor: colors.background,
   },
   peopleSearch: {
     flexDirection: 'row',

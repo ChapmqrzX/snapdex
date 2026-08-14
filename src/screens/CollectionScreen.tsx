@@ -21,6 +21,7 @@ import {Button, Header, MemoryCard, SoftBackground} from '../components';
 import {scoreForCard, getDeleteRefund} from '../data/mockData';
 import {displayImageCandidates} from '../api/media';
 import {useAppStore} from '../store/useAppStore';
+import {shareMemoryCard} from '../utils/shareCard';
 import {
   animation,
   borderRadius,
@@ -303,6 +304,16 @@ export function CollectionScreen() {
               <Text style={styles.modalDesc} numberOfLines={3}>
                 {viewer?.locationLabel}
               </Text>
+              <Button
+                title="Share card"
+                variant="secondary"
+                onPress={() => {
+                  if (viewer) {
+                    void shareMemoryCard(viewer);
+                  }
+                }}
+                style={styles.modalCta}
+              />
               <Button
                 title="Rename"
                 variant="secondary"

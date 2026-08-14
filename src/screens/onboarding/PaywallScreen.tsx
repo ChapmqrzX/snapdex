@@ -23,7 +23,7 @@ export function PaywallScreen({}: Props) {
 
       <PaywallBody
         title="Power Up Your Memories!"
-        subtitle={`Start free trial with ${FREE_TRIAL_PRISMS.toLocaleString()} 💎, pick a vault, or skip — you can buy anytime.`}
+        subtitle={`Free trial: ${FREE_TRIAL_PRISMS.toLocaleString()} Prisms once — or buy a vault. Packs grant Prisms only (rarity upgrades).`}
         showFreeTrial
         freeTrialFirst
         showSkip

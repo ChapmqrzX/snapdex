@@ -17,7 +17,7 @@
       "infoPlist": {
         "NSCameraUsageDescription": "SnapDex needs camera access to capture memories and create collectible cards.",
         "NSPhotoLibraryUsageDescription": "SnapDex needs photo library access to set your profile picture.",
-        "NSLocationWhenInUseUsageDescription": "Show nearby pins and uncharted zones on the community map.",
+        "NSLocationWhenInUseUsageDescription": "SnapDex uses your location to assign real explore zones for quests and map pins.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true,
           "NSAllowsArbitraryLoads": true
@@ -55,6 +55,12 @@
         "expo-image-picker",
         {
           "photosPermission": "Allow SnapDex to access your photos for your profile picture."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow SnapDex to use your location for real explore zones and quests."
         }
       ]
     ],

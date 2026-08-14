@@ -192,7 +192,7 @@ export const QUEST_POOL: QuestDef[] = [
     id: 'three-zones',
     emoji: '🗺️',
     title: '3 farklı bölge',
-    description: 'Bugün 3 farklı bölgede fotoğraf çek.',
+    description: 'Bugün 3 farklı GPS bölgesinde fotoğraf çek (konum izni önerilir).',
     kind: 'zones',
     target: 3,
     rewardXp: 30,

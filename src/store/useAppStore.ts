@@ -13,8 +13,11 @@ import {
   rollScoreForRarity,
 } from '../data/mockData';
 import {
+  applyStreakAmount,
   canClaimDailyReward,
   dailyRewardForDate,
+  nextLoginStreak,
+  streakMultiplier,
 } from '../data/dailyReward';
 import {
   dayKey,
@@ -78,6 +81,8 @@ type AccountData = {
   outgoingRequests?: string[];
   /** YYYY-MM-DD of last claimed daily login reward */
   dailyRewardClaimedDay?: string;
+  /** Consecutive daily login claim streak */
+  loginStreak?: number;
 };
 
 type PodiumSlots = [string | null, string | null, string | null];
@@ -129,6 +134,8 @@ interface AppState {
   zonesVisitedToday: ExploreZoneId[];
   /** Last day the daily login gift was claimed */
   dailyRewardClaimedDay: string;
+  /** Consecutive days claimed (resets after a missed day) */
+  loginStreak: number;
 
   completeOnboarding: () => void;
   resetOnboarding: () => void;
@@ -152,10 +159,12 @@ interface AppState {
   claimDailyReward: () => {
     ok: boolean;
     message: string;
+    streak?: number;
   };
   applyCaptureToQuests: (opts?: {
     tag?: 'historic' | 'park' | 'water' | null;
     cardId?: string;
+    zoneId?: ExploreZoneId;
   }) => {
     zoneId: ExploreZoneId;
     completed: {quest: QuestDef; prisms: number; rare: boolean}[];
@@ -259,6 +268,8 @@ function emptyAccount(prismBalance = 0, displayName = 'Explorer'): AccountData {
     friendKeys: [],
     incomingRequests: [],
     outgoingRequests: [],
+    dailyRewardClaimedDay: '',
+    loginStreak: 0,
   };
 }
 
@@ -283,6 +294,7 @@ function readAccount(
     incomingRequests: [...(raw.incomingRequests ?? [])],
     outgoingRequests: [...(raw.outgoingRequests ?? [])],
     dailyRewardClaimedDay: raw.dailyRewardClaimedDay ?? '',
+    loginStreak: raw.loginStreak ?? 0,
   };
 }
 
@@ -322,6 +334,10 @@ function writeAccount(
         data.dailyRewardClaimedDay !== undefined
           ? data.dailyRewardClaimedDay
           : (prev?.dailyRewardClaimedDay ?? ''),
+      loginStreak:
+        data.loginStreak !== undefined
+          ? data.loginStreak
+          : (prev?.loginStreak ?? 0),
     },
   };
 }
@@ -374,6 +390,7 @@ export const useAppStore = create<AppState>()(
       activeQuestId: null,
       zonesVisitedToday: [],
       dailyRewardClaimedDay: '',
+      loginStreak: 0,
 
       completeOnboarding: () => set({hasCompletedOnboarding: true}),
 
@@ -463,6 +480,9 @@ export const useAppStore = create<AppState>()(
           const dailyRewardClaimedDay = localKnown
             ? readAccount(state.accounts, key).dailyRewardClaimedDay ?? ''
             : '';
+          const loginStreak = localKnown
+            ? readAccount(state.accounts, key).loginStreak ?? 0
+            : 0;
 
           set({
             isLoggedIn: true,
@@ -473,6 +493,7 @@ export const useAppStore = create<AppState>()(
             prismBalance,
             xpBalance,
             dailyRewardClaimedDay,
+            loginStreak,
             selectedCardId,
             hasUsedFreeTrial,
             avatarUri,
@@ -618,6 +639,7 @@ export const useAppStore = create<AppState>()(
             avatarUri: state.avatarUri,
             podiumCardIds: state.podiumCardIds,
             dailyRewardClaimedDay: state.dailyRewardClaimedDay,
+            loginStreak: state.loginStreak,
           });
         }
         set({
@@ -631,6 +653,7 @@ export const useAppStore = create<AppState>()(
           prismBalance: 0,
           xpBalance: 0,
           dailyRewardClaimedDay: '',
+          loginStreak: 0,
           selectedCardId: null,
           hasUsedFreeTrial: false,
           pendingPrismGrant: 0,
@@ -818,12 +841,20 @@ export const useAppStore = create<AppState>()(
           return {ok: false, message: 'Bugünkü ödül zaten alındı.'};
         }
 
+        const streak = nextLoginStreak(
+          state.loginStreak,
+          state.dailyRewardClaimedDay,
+          reward.day,
+        );
+        const amount = applyStreakAmount(reward.amount, streak);
+        const mult = streakMultiplier(streak);
+
         let prismBalance = state.prismBalance;
         let xpBalance = state.xpBalance;
         if (reward.kind === 'prisms') {
-          prismBalance += reward.amount;
+          prismBalance += amount;
         } else {
-          xpBalance += reward.amount;
+          xpBalance += amount;
         }
 
         const accountKey = state.activeAccountKey;
@@ -831,6 +862,7 @@ export const useAppStore = create<AppState>()(
           prismBalance,
           xpBalance,
           dailyRewardClaimedDay: reward.day,
+          loginStreak: streak,
           ...(accountKey
             ? {
                 accounts: writeAccount(state.accounts, accountKey, {
@@ -840,17 +872,21 @@ export const useAppStore = create<AppState>()(
                   selectedCardId: state.selectedCardId,
                   hasUsedFreeTrial: state.hasUsedFreeTrial,
                   dailyRewardClaimedDay: reward.day,
+                  loginStreak: streak,
                 }),
               }
             : {}),
         });
         void get().syncToServer();
+        const multLabel =
+          mult > 1 ? ` · ${streak} gün streak ×${mult}` : ` · streak ${streak}`;
         return {
           ok: true,
+          streak,
           message:
             reward.kind === 'prisms'
-              ? `+${reward.amount} 💎 Pazar ödülü alındı!`
-              : `+${reward.amount} XP günlük giriş alındı!`,
+              ? `+${amount} 💎 Pazar ödülü alındı!${multLabel}`
+              : `+${amount} XP günlük giriş alındı!${multLabel}`,
         };
       },
 
@@ -859,7 +895,7 @@ export const useAppStore = create<AppState>()(
         const state = get();
         const today = dayKey();
         const {all} = questsForDay(today);
-        const zoneId = pickRandomZone();
+        const zoneId = opts.zoneId ?? pickRandomZone();
         const hour = new Date().getHours();
         const ctx = {
           hour,
@@ -1471,6 +1507,7 @@ export const useAppStore = create<AppState>()(
         activeQuestId: state.activeQuestId,
         zonesVisitedToday: state.zonesVisitedToday,
         dailyRewardClaimedDay: state.dailyRewardClaimedDay,
+        loginStreak: state.loginStreak,
         accounts: Object.fromEntries(
           Object.entries(state.accounts).map(([key, acc]) => [
             key,
@@ -1507,6 +1544,7 @@ export const useAppStore = create<AppState>()(
           state.prismBalance = 0;
           state.xpBalance = 0;
           state.dailyRewardClaimedDay = '';
+          state.loginStreak = 0;
           state.selectedCardId = null;
           state.userName = 'Explorer';
           state.avatarUri = null;
@@ -1519,6 +1557,7 @@ export const useAppStore = create<AppState>()(
         state.prismBalance = acc.prismBalance;
         state.xpBalance = acc.xpBalance ?? 0;
         state.dailyRewardClaimedDay = acc.dailyRewardClaimedDay ?? '';
+        state.loginStreak = acc.loginStreak ?? 0;
         state.selectedCardId = acc.selectedCardId;
         state.hasUsedFreeTrial = acc.hasUsedFreeTrial;
         state.avatarUri = acc.avatarUri ?? null;

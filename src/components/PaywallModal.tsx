@@ -150,7 +150,7 @@ type PaywallBodyProps = {
 
 export function PaywallBody({
   title = 'Power Up Your Memories!',
-  subtitle = 'Unlock more Prisms to develop rarity and keep exploring Uncharted.',
+  subtitle = 'Buy Prisms to upgrade card rarity. Packs grant Prisms only — no bonus cards.',
   showFreeTrial = true,
   freeTrialFirst = false,
   showSkip = true,
@@ -288,7 +288,8 @@ export function PaywallBody({
           </Pressable>
         </Animated.View>
         <Text style={styles.legal}>
-          Buy anytime. Skip anytime. When Prisms run out, offers return.
+          Packs grant Prisms only — used to upgrade card rarity. Skip anytime.
+          When Prisms run out, offers return. (Demo billing — no real charge yet.)
         </Text>
       </LinearGradient>
     </View>
@@ -318,8 +319,8 @@ export function PaywallModal() {
           title={depleted ? 'Prisms depleted!' : 'Need more Prisms?'}
           subtitle={
             depleted
-              ? 'Your vault is empty. Grab a pack — or skip and come back when you’re ready.'
-              : 'Top up anytime. Free trial once, packs whenever you want.'
+              ? 'Vault empty. Top up Prisms to keep upgrading — or skip for now.'
+              : 'Packs add Prisms only (for rarity upgrades). Free trial once per account.'
           }
           showFreeTrial
           showSkip

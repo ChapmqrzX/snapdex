@@ -25,6 +25,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Button, Header} from '../components';
 import {CAMERA_PREVIEW_IMAGE, MAX_CARD_LEVEL, rarityForLevel, rollScoreForRarity} from '../data/mockData';
 import {dayKey, isPlaceQuestKind, questsForDay, zoneById} from '../data/quests';
+import {resolveCaptureZone} from '../data/locationZones';
 import {useAppStore} from '../store/useAppStore';
 import {borderRadius, colors, shadows, spacing, typography} from '../theme';
 import type {CatCard} from '../types';
@@ -182,20 +183,26 @@ export function CameraScreen() {
     const daily = questsForDay(dayKey());
     const activeDef = daily.all.find(q => q.id === active) ?? null;
 
-    const finishQuestEval = (tag: 'historic' | 'park' | 'water' | null) => {
-      const questResult = applyCaptureToQuests({tag, cardId: card.id});
+    const finishQuestEval = async (tag: 'historic' | 'park' | 'water' | null) => {
+      const loc = await resolveCaptureZone();
+      const questResult = applyCaptureToQuests({
+        tag,
+        cardId: card.id,
+        zoneId: loc.zoneId,
+      });
       const zoneLabel = zoneById(questResult.zoneId)?.label ?? 'Uncharted';
+      const gpsNote = loc.fromGps ? '' : '\n(Konum izni yok — bölge tahmini)';
       if (questResult.completed.length > 0) {
         Alert.alert('Görev!', questResult.message);
       } else if (questResult.missed) {
         Alert.alert(
           'Memory captured',
-          `${card.name} Uncharted’a eklendi.\n📍 ${zoneLabel}\n\n${questResult.missed}`,
+          `${card.name} Uncharted’a eklendi.\n📍 ${zoneLabel}${gpsNote}\n\n${questResult.missed}`,
         );
       } else {
         Alert.alert(
           'Memory captured!',
-          `${card.name} is now in Uncharted.\n📍 ${zoneLabel}`,
+          `${card.name} is now in Uncharted.\n📍 ${zoneLabel}${gpsNote}`,
         );
       }
     };
@@ -215,15 +222,17 @@ export function CameraScreen() {
           {
             text: 'Hayır',
             style: 'cancel',
-            onPress: () => finishQuestEval(null),
+            onPress: () => {
+              void finishQuestEval(null);
+            },
           },
           {
             text: 'Evet ✓',
             onPress: () => {
               if (isPlaceQuestKind(activeDef.kind)) {
-                finishQuestEval(activeDef.kind);
+                void finishQuestEval(activeDef.kind);
               } else {
-                finishQuestEval(null);
+                void finishQuestEval(null);
               }
             },
           },
@@ -232,7 +241,7 @@ export function CameraScreen() {
       return;
     }
 
-    finishQuestEval(null);
+    void finishQuestEval(null);
   }, [
     addCard,
     applyCaptureToQuests,

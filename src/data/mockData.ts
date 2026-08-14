@@ -125,9 +125,9 @@ export const PRISM_PACKAGES: PrismPackage[] = [
 ];
 
 export const PACKAGE_BLURBS: Record<string, string> = {
-  starter: '4,500 Prisms + 2 Rare Cards',
-  explorer: '10,500 Prisms + 5 Epic Cards + 1 Week Boost',
-  legendary: '50,000 Prisms + Guaranteed Legendary',
+  starter: '4,500 Prisms — rarity yükseltmek için',
+  explorer: '10,500 Prisms — en iyi fiyat / prism',
+  legendary: '50,000 Prisms — büyük vault',
 };
 
 export const PACKAGE_IMAGES: Record<string, number> = {

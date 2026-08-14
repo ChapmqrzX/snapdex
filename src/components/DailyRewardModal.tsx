@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -9,7 +9,14 @@ import {
   View,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {canClaimDailyReward, dailyRewardForDate} from '../data/dailyReward';
+import {
+  applyStreakAmount,
+  canClaimDailyReward,
+  dailyRewardForDate,
+  nextLoginStreak,
+  nextStreakMilestone,
+  streakMultiplier,
+} from '../data/dailyReward';
 import {useAppStore} from '../store/useAppStore';
 import {borderRadius, colors, shadows, spacing, typography} from '../theme';
 
@@ -17,11 +24,20 @@ export function DailyRewardModal() {
   const insets = useSafeAreaInsets();
   const isLoggedIn = useAppStore(s => s.isLoggedIn);
   const claimedDay = useAppStore(s => s.dailyRewardClaimedDay);
+  const loginStreak = useAppStore(s => s.loginStreak);
   const claimDailyReward = useAppStore(s => s.claimDailyReward);
   const [claiming, setClaiming] = useState(false);
 
   const today = dailyRewardForDate();
   const visible = isLoggedIn && canClaimDailyReward(claimedDay);
+
+  const previewStreak = useMemo(
+    () => nextLoginStreak(loginStreak, claimedDay, today.day),
+    [loginStreak, claimedDay, today.day],
+  );
+  const previewAmount = applyStreakAmount(today.amount, previewStreak);
+  const mult = streakMultiplier(previewStreak);
+  const nextMilestone = nextStreakMilestone(previewStreak);
 
   if (!visible) {
     return null;
@@ -40,6 +56,7 @@ export function DailyRewardModal() {
         Alert.alert('SnapDex', result.message || 'Ödül alınamadı.');
         return;
       }
+      Alert.alert('SnapDex', result.message);
     } finally {
       setClaiming(false);
     }
@@ -56,9 +73,21 @@ export function DailyRewardModal() {
         <View style={[styles.card, shadows.lg]}>
           <Text style={styles.emoji}>{emoji}</Text>
           <Text style={styles.title}>{today.title}</Text>
-          <Text style={styles.body}>{today.subtitle}</Text>
+          <Text style={styles.body}>
+            {today.kind === 'prisms'
+              ? `+${previewAmount} 💎`
+              : `+${previewAmount} XP`}
+            {mult > 1 ? ` (×${mult})` : ''}
+          </Text>
+          <Text style={styles.streak}>
+            🔥 Streak: {previewStreak} gün
+            {nextMilestone
+              ? ` · sonraki bonus: ${nextMilestone}. gün`
+              : ' · max bonus aktif'}
+          </Text>
           <Text style={styles.hint}>
-            Her gün uygulamaya girip Topla’ya bas — Pazar günü Prisms!
+            Her gün Topla’ya bas. 3 / 7 / 14 günde ödül artar; bir gün kaçırırsan
+            streak sıfırlanır. Pazar: Prisms!
           </Text>
           <Pressable
             onPress={onClaim}
@@ -112,6 +141,13 @@ const styles = StyleSheet.create({
     fontSize: typography.size.lg,
     fontWeight: typography.weight.semibold,
     color: colors.primary,
+    textAlign: 'center',
+  },
+  streak: {
+    marginTop: spacing.sm,
+    fontSize: typography.size.md,
+    fontWeight: typography.weight.bold,
+    color: colors.text,
     textAlign: 'center',
   },
   hint: {
